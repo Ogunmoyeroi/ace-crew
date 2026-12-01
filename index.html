@@ -144,6 +144,12 @@
   <button class="btn primary" id="retry">Try again</button>
 </div>
 
+<div id="pushAsk" style="display:none;position:fixed;left:12px;right:12px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:50;background:#111;color:#fff;border-radius:16px;padding:14px 16px;box-shadow:0 10px 30px rgba(0,0,0,.35);font:15px/1.35 -apple-system,system-ui,sans-serif;gap:12px;align-items:center">
+  <span style="flex:1">Allow ACE Crew to send you notifications?</span>
+  <button id="pushNo" style="background:none;border:0;color:#bbb;font:inherit;padding:8px">Not now</button>
+  <button id="pushYes" style="background:#fff;color:#111;border:0;border-radius:10px;font:inherit;font-weight:700;padding:8px 14px">Allow</button>
+</div>
+
 <iframe id="app" title="ACE Crew" hidden allow="camera; microphone; geolocation; clipboard-write; fullscreen"></iframe>
 
 <script>
@@ -204,6 +210,84 @@ $('installBtn').addEventListener('click', function () {
 $('openNow').addEventListener('click', function () { try { localStorage.setItem('aceOpenInBrowser', '1'); } catch (e) {} openApp(); });
 $('retry').addEventListener('click', function () { if (navigator.onLine) openApp(); });
 window.addEventListener('online', function () { if (!$('offline').hidden) openApp(); });
+
+/* ---------- Push notifications (OneSignal) ----------
+   The crew app (inside the frame) sends: hello, on (turn on for this person), user (who is signed in), logout.
+   This page answers with "host" so the app's Settings can show the state. The phone is linked to the person's
+   Account ID, so a shared phone only gets pushes for whoever is signed in. */
+var BASE = location.pathname.replace(/[^\/]*$/, '');
+var osReady = null, appSrc = null;
+function pushSupported() { return 'Notification' in window && 'serviceWorker' in navigator && 'PushManager' in window; }
+function permNow() { return pushSupported() ? Notification.permission : 'unsupported'; }
+function savedUser() { try { return JSON.parse(localStorage.getItem('acePushUser') || 'null'); } catch (e) { return null; } }
+function saveUser(d) { try { localStorage.setItem('acePushUser', JSON.stringify({ app: d.app, id: String(d.id) })); } catch (e) {} }
+function osLoad(app) {
+  if (osReady) return osReady;
+  osReady = new Promise(function (res) {
+    window.OneSignalDeferred = window.OneSignalDeferred || [];
+    var s = document.createElement('script');
+    s.src = 'https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js';
+    s.defer = true;
+    s.onerror = function () { res(null); };
+    document.head.appendChild(s);
+    window.OneSignalDeferred.push(function (OneSignal) {
+      OneSignal.init({ appId: app, serviceWorkerPath: BASE.slice(1) + 'sw.js', serviceWorkerParam: { scope: BASE }, notifyButton: { enable: false }, promptOptions: { autoPrompt: false } })
+        .then(function () { res(OneSignal); }).catch(function () { res(null); });
+    });
+  });
+  return osReady;
+}
+function host(extra) {
+  var u = savedUser();
+  var m = { ace: 1, type: 'host', supported: pushSupported(), perm: permNow(), ios: isIOS, standalone: standalone, on: !!(u && permNow() === 'granted') };
+  for (var k in (extra || {})) m[k] = extra[k];
+  try { if (appSrc) appSrc.postMessage(m, '*'); } catch (e) {}
+}
+function linkUser(d, optIn) {
+  return osLoad(d.app).then(function (OS) {
+    if (!OS) { host({ on: false, msg: 'Notifications couldn’t start. Check your signal and try again.' }); return; }
+    return OS.login(String(d.id)).then(function () { return optIn ? OS.User.PushSubscription.optIn() : null; })
+      .then(function () { host(optIn ? { on: true, msg: 'Notifications are on for this phone.' } : {}); })
+      .catch(function () { host({ on: false, msg: 'Notifications couldn’t start. Try again.' }); });
+  });
+}
+function askPermission(d) {
+  if (!pushSupported()) { host({ msg: isIOS && !standalone ? 'On iPhone, open ACE Crew from its home-screen icon to turn on notifications.' : 'This phone can’t get notifications.' }); return; }
+  if (Notification.permission === 'granted') { saveUser(d); linkUser(d, true); return; }
+  if (Notification.permission === 'denied') { host({ msg: 'Notifications are blocked for ACE Crew. Turn them on in the phone’s settings.' }); return; }
+  var done = function (p) {
+    $('pushAsk').style.display = 'none';
+    if (p === 'granted') { saveUser(d); linkUser(d, true); } else host({ msg: p === 'denied' ? 'Notifications are blocked. You can turn them on in the phone’s settings.' : '' });
+  };
+  // The tap in the app usually counts; if the phone wants a tap on this page, show our own Allow button.
+  try {
+    Notification.requestPermission().then(function (p) { if (p === 'default') showAsk(d, done); else done(p); }).catch(function () { showAsk(d, done); });
+  } catch (e) { showAsk(d, done); }
+}
+function showAsk(d, done) {
+  $('pushAsk').style.display = 'flex';
+  $('pushYes').onclick = function () { Notification.requestPermission().then(done).catch(function () { done('default'); }); };
+  $('pushNo').onclick = function () { $('pushAsk').style.display = 'none'; host(); };
+}
+window.addEventListener('message', function (e) {
+  var d = e.data, h = '';
+  try { h = new URL(e.origin).hostname; } catch (x) { return; }
+  if (!d || d.ace !== 1 || !/\.googleusercontent\.com$/.test(h)) return;
+  appSrc = e.source;
+  if (d.type === 'hello') host();
+  else if (d.type === 'on' && d.app && d.id) askPermission(d);
+  else if (d.type === 'user' && d.app && d.id) {
+    var u = savedUser();
+    saveUser(d);
+    if (permNow() === 'granted' && (!u || u.id !== String(d.id) || !osReady)) linkUser(d, false); else host();
+  } else if (d.type === 'logout') {
+    try { localStorage.removeItem('acePushUser'); } catch (x) {}
+    if (osReady) osReady.then(function (OS) { if (OS) OS.logout(); });
+    host();
+  }
+});
+// Already turned on: link this phone again on every launch (keeps the subscription fresh).
+(function () { var u = savedUser(); if (u && pushSupported() && Notification.permission === 'granted') linkUser(u, false); })();
 
 // From the home screen: straight into the app. In a browser: offer to install, unless they chose to skip it.
 var skip = false;
