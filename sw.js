@@ -1,6 +1,8 @@
 /* ACE Crew home-screen app: keeps the launch screen and icons on the phone so the app opens instantly.
    The crew app itself always loads live from Google (it has its own offline mode once open). */
-const CACHE = 'ace-crew-shell-v2';
+// Push notifications (OneSignal): shows the notification and opens the app when it's tapped.
+try { importScripts('https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.sw.js'); } catch (e) {}
+const CACHE = 'ace-crew-shell-v3';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './ace-mark.svg'];
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', (e) => {
