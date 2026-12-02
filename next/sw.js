@@ -1,7 +1,7 @@
-/* ACE Crew (next, build 80a620a27f): keeps the app on the phone so it opens instantly, even with no signal.
+/* ACE Crew (next, build 5fac662e67): keeps the app on the phone so it opens instantly, even with no signal.
    Opening the app shows the saved copy at once and quietly fetches the newest one for next time.
    Data never goes through here: the app talks to Google's data API directly. */
-const CACHE = 'ace-app-next-80a620a27f';
+const CACHE = 'ace-app-next-5fac662e67';
 const FONTS = 'ace-fonts-v1';
 const SHELL = ["./","./index.html","./manifest.webmanifest","../icon-192.png","../icon-512.png","../apple-touch-icon.png","../favicon-32.png"];
 self.addEventListener('install', (e) => {
