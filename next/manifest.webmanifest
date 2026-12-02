@@ -2,7 +2,7 @@
   "name": "ACE Crew (test)",
   "short_name": "ACE Test",
   "description": "ACE Party Rental crew app: jobs, reports and time sheets.",
-  "id": "./",
+  "id": "/ace-crew/next/",
   "start_url": "./?source=homescreen",
   "scope": "./",
   "display": "standalone",
