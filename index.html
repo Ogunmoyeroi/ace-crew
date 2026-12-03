@@ -280,6 +280,10 @@ window.addEventListener('message', function (e) {
     var u = savedUser();
     saveUser(d);
     if (permNow() === 'granted' && (!u || u.id !== String(d.id) || !osReady)) linkUser(d, false); else host();
+  } else if (d.type === 'reload') {
+    // The app was updated: load the newest version into the frame (a fresh address skips any cached copy).
+    var f = $('app');
+    if (f && f.src) { var src = f.src.replace(/([?&])r=\d+&?/, '$1').replace(/[?&]$/, ''); f.src = src + (src.indexOf('?') === -1 ? '?' : '&') + 'r=' + Date.now(); }
   } else if (d.type === 'logout') {
     try { localStorage.removeItem('acePushUser'); } catch (x) {}
     if (osReady) osReady.then(function (OS) { if (OS) OS.logout(); });
