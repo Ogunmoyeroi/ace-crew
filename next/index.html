@@ -11,7 +11,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="../favicon-32.png" sizes="32x32">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
-<script>window.ACE_API = "https://script.google.com/macros/s/AKfycbyntfH-As7scfhvSp8JK3xskHSYJKeLmz3hUjyozvto7i8meIHAe_G4b-aiDARuTnEC/exec"; window.ACE_WEB = {"build":"c714715594","push":false,"channel":"next"};</script>
+<script>window.ACE_API = "https://script.google.com/macros/s/AKfycbyntfH-As7scfhvSp8JK3xskHSYJKeLmz3hUjyozvto7i8meIHAe_G4b-aiDARuTnEC/exec"; window.ACE_WEB = {"build":"4b47a1e6d9","push":false,"channel":"next"};</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1725,7 +1725,7 @@
 
 <script>
 const MGR_HASH = 'r7-BiYRFbFYw';
-const APP_BUILD = '3d4837f378'; // this page's version; the server says when a newer one is live
+const APP_BUILD = '035ba82411'; // this page's version; the server says when a newer one is live
 const OPT = {
   work: ['Drop-off', 'Setup', 'Teardown', 'Pickup'],
   crewSize: ['1', '2', '3', '4', '5', '6+'],
@@ -1756,6 +1756,8 @@ const OPT = {
 
 let PIN = '';
 try { PIN = localStorage.getItem('aceCrewPin') || ''; } catch (e) {}
+/* What this phone's storage looked like when the page opened (to find out why someone ends up signed out). */
+const BOOT_STORE = (() => { try { return { device: !!localStorage.getItem('aceDevice'), signed: localStorage.getItem('aceSigned') || '', kept: localStorage.getItem('aceKept') || '', keep: localStorage.getItem('aceKeep') || '', pin: !!PIN }; } catch (e) { return { blocked: true }; } })();
 let OFFSET = 0;
 let JOB = null;
 let PHOTOS = { delay: [], damage: [], delivery: [], pickup: [] };
@@ -1779,7 +1781,19 @@ function takeTruckColors(d) {
 }
 /* A newer version of the app is live than the page this phone has open: offer to reload (the home-screen app reloads its frame). */
 let UPDATE_SHOWN = false;
-function checkAppBuild(v) { if (v && APP_BUILD && v !== APP_BUILD && APP_BUILD.indexOf('<') === -1) showUpdateBar(); }
+let SERVER_BUILD = '';
+function checkAppBuild(v) {
+  if (!v || !APP_BUILD || v === APP_BUILD || APP_BUILD.indexOf('<') !== -1) return;
+  SERVER_BUILD = v;
+  // Already reloaded for this version and still not on it: don't nag again; send the details so it can be fixed.
+  let tried = null;
+  try { tried = JSON.parse(localStorage.getItem('aceUpdTried') || 'null'); } catch (e) {}
+  if (tried && tried.to === v && Date.now() - tried.at < 15 * 60000) {
+    reportError('update', 'Still on the old app after Reload: page ' + APP_BUILD + ', live ' + v + ', web ' + (WEB ? 'yes' : 'no') + ', home app ' + (PUSH_HOST ? 'yes' : 'no') + ', framed ' + (window.top !== window ? 'yes' : 'no') + ', ' + location.host);
+    return;
+  }
+  showUpdateBar();
+}
 function showUpdateBar() {
   if (UPDATE_SHOWN) return;
   UPDATE_SHOWN = true;
@@ -1790,7 +1804,13 @@ function showUpdateBar() {
   document.body.appendChild(bar);
 }
 function reloadApp() {
-  if (WEB) { location.reload(); return; }
+  try { localStorage.setItem('aceUpdTried', JSON.stringify({ to: SERVER_BUILD, at: Date.now() })); } catch (e) {}
+  if (WEB) {
+    // The saved copy on the phone would come back again: drop it so the newest one loads.
+    const go = () => location.reload();
+    try { caches.keys().then((ks) => Promise.all(ks.filter((k) => k.indexOf('ace-app-') === 0).map((k) => caches.delete(k)))).then(go, go); } catch (e) { go(); }
+    return;
+  }
   if (window.top !== window && PUSH_HOST) { pushPost({ type: 'reload' }); return; } // the home-screen app reloads its frame
   toast('Close the app and open it again to finish updating.', true);
 }
@@ -2103,7 +2123,7 @@ setTimeout(flushErrors, 8000);
 function handleErr(err) {
   const msg = (err && err.message) || String(err);
   if (!isNetErr(err) && msg.indexOf('PIN') === -1) reportError('server', msg, err && err.stack);
-  if (msg.indexOf('PIN') !== -1) { if (/^\d{3,8}$/.test(String(PIN))) save('aceOldCrew', String(PIN)); PIN = ''; pushPost({ type: 'keep', tok: '' }); try { localStorage.removeItem('aceCrewPin'); } catch (e) {} showPin(SIGNED ? 'Your sign-in ended. Sign in again to keep going.' : 'Please sign in.'); return; }
+  if (msg.indexOf('PIN') !== -1) { if (String(PIN).indexOf('A.') === 0) reportError('signin', 'Sign-in ended by the server (see the signin row from the server for why) · view ' + VIEW); if (/^\d{3,8}$/.test(String(PIN))) save('aceOldCrew', String(PIN)); PIN = ''; pushPost({ type: 'keep', tok: '' }); try { localStorage.removeItem('aceCrewPin'); } catch (e) {} showPin(SIGNED ? 'Your sign-in ended. Sign in again to keep going.' : 'Please sign in.'); return; }
   setChrome('error');
   app.innerHTML = `<div style="height:20px"></div><div class="card center"><div class="empty">${icon('alert')}</div><h3>Something went wrong</h3><p class="muted">${esc(msg)}</p>
     <button class="big" data-act="jobs">Back to jobs</button></div>`;
@@ -7223,7 +7243,9 @@ async function bootSignIn() {
     }
   }
   await minWait;
-  await fromHost;
+  const gotHost = await fromHost;
+  // Opened signed out: note what the phone still had, so a lost sign-in can be tracked down.
+  if (!isOffline()) reportError('signin', (gotHost ? 'Signed back in from the home-screen app copy' : 'Opened signed out') + ' · storage ' + JSON.stringify(BOOT_STORE) + ' · framed ' + (window.top !== window ? 'yes' : 'no') + ' · ' + location.host);
   if (PIN || bootSaved()) { if (!resumeAfterCamera()) loadJobs(); return; }
   showPin();
 }
