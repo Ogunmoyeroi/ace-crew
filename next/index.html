@@ -11,7 +11,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="../favicon-32.png" sizes="32x32">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
-<script>window.ACE_API = "https://script.google.com/macros/s/AKfycbyntfH-As7scfhvSp8JK3xskHSYJKeLmz3hUjyozvto7i8meIHAe_G4b-aiDARuTnEC/exec"; window.ACE_WEB = {"build":"4b47a1e6d9","push":false,"channel":"next"};</script>
+<script>window.ACE_API = "https://script.google.com/macros/s/AKfycbyntfH-As7scfhvSp8JK3xskHSYJKeLmz3hUjyozvto7i8meIHAe_G4b-aiDARuTnEC/exec"; window.ACE_WEB = {"build":"daa7ad1445","push":false,"channel":"next"};</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1724,8 +1724,8 @@
 </nav>
 
 <script>
-const MGR_HASH = 'r7-BiYRFbFYw';
-const APP_BUILD = '035ba82411'; // this page's version; the server says when a newer one is live
+const MGR_HASH = 'mksvo7HvKKYS';
+const APP_BUILD = '3d998bc726'; // this page's version; the server says when a newer one is live
 const OPT = {
   work: ['Drop-off', 'Setup', 'Teardown', 'Pickup'],
   crewSize: ['1', '2', '3', '4', '5', '6+'],
@@ -1795,6 +1795,7 @@ function checkAppBuild(v) {
   showUpdateBar();
 }
 function showUpdateBar() {
+  return; // turned off: the owner didn’t want the "app was updated" bar
   if (UPDATE_SHOWN) return;
   UPDATE_SHOWN = true;
   const bar = document.createElement('div');
@@ -3410,7 +3411,6 @@ async function loadJobs(quiet) {
   try {
     if (isOffline()) throw new Error('offline');
     const d = await callT('getJobs', 20000, PIN, OFFSET, typeof MGR_PIN === 'string' ? MGR_PIN : '');
-    if (d) checkAppBuild(d.appBuild); // fresh from the server: is a newer app live?
     d.savedAt = Date.now();
     save(cacheKey, d);
     if (d.version) SEEN_VER = d.version;
@@ -4225,7 +4225,6 @@ function ensureMgr() {
         const r = await callT('getManagerCode', 30000, MGR_PIN);
         code = r.code;
         save('aceMgrCode', { v: r.v, code: code });
-        if (r.v && r.v !== MGR_HASH) showUpdateBar(); // the manager screens are newer than this page
       } catch (e) {
         if (saved && saved.code && isNetErr(e)) code = saved.code; /* offline: last version on this phone */
         else { MGR_READY = null; throw e; }
