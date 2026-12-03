@@ -269,11 +269,36 @@ function showAsk(d, done) {
   $('pushYes').onclick = function () { Notification.requestPermission().then(done).catch(function () { done('default'); }); };
   $('pushNo').onclick = function () { $('pushAsk').style.display = 'none'; host(); };
 }
+/* True when a message comes from the app page loaded in our own frame (not some other page). */
+function fromOurFrame(src) {
+  var f = $('app'), w = src;
+  try {
+    for (var i = 0; i < 5 && w; i++) {
+      if (w === f.contentWindow) return true;
+      if (w === window || w === w.parent) return false;
+      w = w.parent;
+    }
+  } catch (x) {}
+  return false;
+}
 window.addEventListener('message', function (e) {
   var d = e.data, h = '';
   try { h = new URL(e.origin).hostname; } catch (x) { return; }
   if (!d || d.ace !== 1 || !/\.googleusercontent\.com$/.test(h)) return;
   appSrc = e.source;
+  if (d.type === 'keepReq' || d.type === 'keep') {
+    // "Keep me signed in": the sign-in is kept here too, because the page inside can lose its own storage when Google
+    // moves it to a new address after an update. Only the ACE page inside our own frame can read or change it.
+    if (!fromOurFrame(e.source)) return;
+    if (d.type === 'keep') {
+      try { if (d.tok && /^A\./.test(String(d.tok))) localStorage.setItem('aceKeepSignIn', JSON.stringify({ tok: String(d.tok), name: String(d.name || ''), role: String(d.role || '') })); else localStorage.removeItem('aceKeepSignIn'); } catch (x) {}
+    } else {
+      var k = null;
+      try { k = JSON.parse(localStorage.getItem('aceKeepSignIn') || 'null'); } catch (x) {}
+      try { e.source.postMessage({ ace: 1, type: 'keep', tok: (k && k.tok) || '', name: (k && k.name) || '', role: (k && k.role) || '' }, e.origin); } catch (x) {}
+    }
+    return;
+  }
   if (d.type === 'hello') host();
   else if (d.type === 'on' && d.app && d.id) askPermission(d);
   else if (d.type === 'user' && d.app && d.id) {
@@ -285,7 +310,7 @@ window.addEventListener('message', function (e) {
     var f = $('app');
     if (f && f.src) { var src = f.src.replace(/([?&])r=\d+&?/, '$1').replace(/[?&]$/, ''); f.src = src + (src.indexOf('?') === -1 ? '?' : '&') + 'r=' + Date.now(); }
   } else if (d.type === 'logout') {
-    try { localStorage.removeItem('acePushUser'); } catch (x) {}
+    try { localStorage.removeItem('acePushUser'); localStorage.removeItem('aceKeepSignIn'); } catch (x) {}
     if (osReady) osReady.then(function (OS) { if (OS) OS.logout(); });
     host();
   }

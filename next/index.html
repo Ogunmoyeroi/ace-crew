@@ -11,7 +11,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="../favicon-32.png" sizes="32x32">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
-<script>window.ACE_API = "https://script.google.com/macros/s/AKfycbyntfH-As7scfhvSp8JK3xskHSYJKeLmz3hUjyozvto7i8meIHAe_G4b-aiDARuTnEC/exec"; window.ACE_WEB = {"build":"5d2a3280c7","push":false,"channel":"next"};</script>
+<script>window.ACE_API = "https://script.google.com/macros/s/AKfycbyntfH-As7scfhvSp8JK3xskHSYJKeLmz3hUjyozvto7i8meIHAe_G4b-aiDARuTnEC/exec"; window.ACE_WEB = {"build":"c714715594","push":false,"channel":"next"};</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1725,7 +1725,7 @@
 
 <script>
 const MGR_HASH = 'r7-BiYRFbFYw';
-const APP_BUILD = 'fd9d4d6ffa'; // this page's version; the server says when a newer one is live
+const APP_BUILD = '3d4837f378'; // this page's version; the server says when a newer one is live
 const OPT = {
   work: ['Drop-off', 'Setup', 'Teardown', 'Pickup'],
   crewSize: ['1', '2', '3', '4', '5', '6+'],
@@ -2103,7 +2103,7 @@ setTimeout(flushErrors, 8000);
 function handleErr(err) {
   const msg = (err && err.message) || String(err);
   if (!isNetErr(err) && msg.indexOf('PIN') === -1) reportError('server', msg, err && err.stack);
-  if (msg.indexOf('PIN') !== -1) { if (/^\d{3,8}$/.test(String(PIN))) save('aceOldCrew', String(PIN)); PIN = ''; try { localStorage.removeItem('aceCrewPin'); } catch (e) {} showPin(SIGNED ? 'Your sign-in ended. Sign in again to keep going.' : 'Please sign in.'); return; }
+  if (msg.indexOf('PIN') !== -1) { if (/^\d{3,8}$/.test(String(PIN))) save('aceOldCrew', String(PIN)); PIN = ''; pushPost({ type: 'keep', tok: '' }); try { localStorage.removeItem('aceCrewPin'); } catch (e) {} showPin(SIGNED ? 'Your sign-in ended. Sign in again to keep going.' : 'Please sign in.'); return; }
   setChrome('error');
   app.innerHTML = `<div style="height:20px"></div><div class="card center"><div class="empty">${icon('alert')}</div><h3>Something went wrong</h3><p class="muted">${esc(msg)}</p>
     <button class="big" data-act="jobs">Back to jobs</button></div>`;
@@ -2306,6 +2306,37 @@ async function loadSignNames(error) {
    PUSH_HOST is null when the app isn't opened from the home-screen app (no notifications there). */
 let PUSH_HOST = null, PUSH_USER = null;
 function pushPost(m) { try { if (window.top && window.top !== window) window.top.postMessage(Object.assign({ ace: 1 }, m), '*'); } catch (e) {} }
+/* "Keep me signed in" is also saved by the home-screen app itself. Google gives the page inside it a new web address
+   after some updates, and the phone's storage for the old address is left behind, so the sign-in would be lost.
+   The home-screen app's own storage stays put, and hands the sign-in back when the page asks. */
+function hostKeep() {
+  let kept = false;
+  try { kept = localStorage.getItem('aceKept') === '1'; } catch (e) {}
+  if (!kept && PIN) { try { kept = !!KEEP_FROM_HOST; } catch (e) {} }
+  pushPost(kept && PIN && String(PIN).indexOf('A.') === 0 ? { type: 'keep', tok: PIN, name: SIGNED, role: ROLE } : { type: 'keep', tok: '' });
+}
+let KEEP_FROM_HOST = false;
+function askHostKeep(ms) {
+  if (!(window.top && window.top !== window)) return Promise.resolve(false);
+  return new Promise((resolve) => {
+    let done = false;
+    const fin = (v) => { if (done) return; done = true; window.removeEventListener('message', on); resolve(v); };
+    const on = (e) => {
+      const d = e.data;
+      if (!d || d.ace !== 1 || d.type !== 'keep' || !/^https:\/\/[\w-]+\.github\.io$/.test(String(e.origin))) return;
+      if (!d.tok || String(d.tok).indexOf('A.') !== 0 || PIN) { fin(false); return; }
+      PIN = d.tok; SIGNED = d.name || ''; ROLE = d.role || ''; KEEP_FROM_HOST = true;
+      try { localStorage.setItem('aceCrewPin', PIN); localStorage.setItem('aceSigned', SIGNED); localStorage.setItem('aceRole', ROLE); localStorage.setItem('aceKept', '1'); localStorage.setItem('aceSignMode', 'accounts'); } catch (x) {}
+      SIGN_ACCOUNTS = true;
+      if (SIGNED) { ME = SIGNED; try { localStorage.setItem('aceMe', ME); } catch (x) {} }
+      try { applyRole(); } catch (x) {}
+      fin(true);
+    };
+    window.addEventListener('message', on);
+    pushPost({ type: 'keepReq' });
+    setTimeout(() => fin(false), ms || 1500);
+  });
+}
 function pushUser(info) {
   if (info) PUSH_USER = info;
   if (PUSH_USER && PUSH_HOST && PUSH_HOST.perm === 'granted') pushPost({ type: 'user', app: PUSH_USER.app, id: PUSH_USER.id });
@@ -2383,6 +2414,8 @@ function signedIn(r) {
   ROLE = r.role || '';
   try { localStorage.setItem('aceCrewPin', PIN); localStorage.setItem('aceSigned', SIGNED); localStorage.setItem('aceRole', ROLE); localStorage.setItem('aceKept', r.keep ? '1' : '0'); localStorage.setItem('aceRenewAt', String(Date.now())); } catch (e) {}
   if (SIGNED) { ME = SIGNED; try { localStorage.setItem('aceMe', ME); } catch (e) {} }
+  KEEP_FROM_HOST = false;
+  hostKeep();
   applyRole();
   SIGN_STEP = { step: 'names' };
   $('#refreshBtn').hidden = false;
@@ -6280,6 +6313,7 @@ function myNewToken(r) {
   PIN = r.token;
   try { localStorage.setItem('aceCrewPin', PIN); localStorage.setItem('aceRenewAt', String(Date.now())); if (r.keep != null) localStorage.setItem('aceKept', r.keep ? '1' : '0'); } catch (e) {}
   if (MGR_PIN) { MGR_PIN = PIN; try { localStorage.setItem('aceMgrPin', PIN); } catch (e) {} }
+  hostKeep();
 }
 function myPinSave(btn) {
   const cur = (($('#mePinCur') || {}).value || '').trim(), a = ($('#mePinNew').value || '').trim(), b = ($('#mePinNew2').value || '').trim();
@@ -7178,6 +7212,7 @@ function bootSaved() {
 }
 async function bootSignIn() {
   const minWait = new Promise((r) => setTimeout(r, 900));
+  const fromHost = askHostKeep(2500); // a kept sign-in saved by the home-screen app
   if (!isOffline()) {
     let m = null;
     try { m = await Promise.race([call('signInMode'), new Promise((r) => setTimeout(() => r(null), 3000))]); } catch (e) { m = null; }
@@ -7188,11 +7223,13 @@ async function bootSignIn() {
     }
   }
   await minWait;
+  await fromHost;
   if (PIN || bootSaved()) { if (!resumeAfterCamera()) loadJobs(); return; }
   showPin();
 }
 if (PIN) { if (!resumeAfterCamera()) loadJobs(); } else bootSignIn();
 setTimeout(renewKeep, 8000); // after the first screen is up
+setTimeout(() => { if (PIN) hostKeep(); }, 4000); // phones signed in before the home-screen app kept a copy
 
 </script>
 <script>if ('serviceWorker' in navigator) window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });</script>
