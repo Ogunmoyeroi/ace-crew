@@ -11,7 +11,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="../favicon-32.png" sizes="32x32">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
-<script>window.ACE_API = "https://script.google.com/macros/s/AKfycbyntfH-As7scfhvSp8JK3xskHSYJKeLmz3hUjyozvto7i8meIHAe_G4b-aiDARuTnEC/exec"; window.ACE_WEB = {"build":"97ffe8ce86","push":false,"channel":"next"};</script>
+<script>window.ACE_API = "https://script.google.com/macros/s/AKfycbyntfH-As7scfhvSp8JK3xskHSYJKeLmz3hUjyozvto7i8meIHAe_G4b-aiDARuTnEC/exec"; window.ACE_WEB = {"build":"b4dd42d71d","push":false,"channel":"next"};</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -761,6 +761,39 @@
   .wtchk { display: flex; align-items: center; gap: 8px; min-height: 44px; font-weight: 600; }
   .wtchk input { width: 22px; height: 22px; }
   /* Operations board */
+  /* Ops assistant */
+  .asopen { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; margin: 0 0 14px; color: var(--ink); font: inherit; cursor: pointer; }
+  .asopen > .ic:first-child { width: 28px; height: 28px; flex: none; color: var(--accent); }
+  .asopen span { flex: 1; display: flex; flex-direction: column; gap: 2px; }
+  .asopen small { color: var(--muted); font-size: 13px; }
+  .aschat { display: flex; flex-direction: column; gap: 10px; min-height: 180px; max-height: calc(100vh - 330px); overflow-y: auto; padding: 4px 0 8px; }
+  @media (max-width: 899px) { .aschat { max-height: none; overflow: visible; } .asrow > span { flex-basis: 92px; } }
+  .asmsg { display: flex; flex-direction: column; gap: 8px; max-width: 92%; }
+  .asmsg.me { align-self: flex-end; }
+  .asmsg.bot { align-self: flex-start; width: 100%; max-width: 680px; }
+  .asb { padding: 10px 13px; border-radius: 14px; line-height: 1.45; font-size: 15px; overflow-wrap: anywhere; }
+  .asmsg.me .asb { background: var(--accent); color: var(--accent-ink); border-bottom-right-radius: 4px; }
+  .asmsg.bot .asb { background: var(--card); border: 1px solid var(--line); border-bottom-left-radius: 4px; }
+  .asb.err { border-color: var(--bad); color: var(--bad); }
+  .asb p { margin: 0 0 6px; } .asb p:last-child { margin-bottom: 0; } .asb ul { margin: 4px 0 6px; padding-left: 20px; }
+  .astbl { overflow-x: auto; margin: 6px 0; } .astbl table { border-collapse: collapse; font-size: 13.5px; } .astbl th, .astbl td { text-align: left; padding: 4px 10px 4px 0; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  .asb.typing { display: flex; gap: 5px; padding: 14px; } .asb.typing span { width: 7px; height: 7px; border-radius: 50%; background: var(--muted); animation: asdot 1.2s infinite ease-in-out; } .asb.typing span:nth-child(2) { animation-delay: .15s; } .asb.typing span:nth-child(3) { animation-delay: .3s; }
+  @keyframes asdot { 0%, 80%, 100% { opacity: .25; } 40% { opacity: 1; } }
+  .ascard { background: var(--card); border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: 12px; padding: 12px 14px; display: flex; flex-direction: column; gap: 7px; }
+  .ascard.urgent { border-left-color: var(--bad); } .ascard.done { border-left-color: var(--ok); } .ascard.gone { opacity: .55; }
+  .ascardh { display: flex; align-items: center; gap: 8px; font-size: 15px; }
+  .asrow { display: flex; align-items: center; gap: 10px; font-size: 14px; } .asrow > span { flex: 0 0 110px; color: var(--muted); }
+  .asrow input, .asrow select, .asrow textarea { flex: 1; min-width: 0; font: inherit; padding: 7px 9px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--ink); }
+  .asrow.col { align-items: flex-start; } .asrow textarea { resize: vertical; }
+  .asnotify { display: flex; gap: 6px; align-items: flex-start; font-size: 13px; color: var(--muted); } .asnotify .ic { width: 16px; height: 16px; flex: none; margin-top: 1px; }
+  .asbtns { display: flex; gap: 8px; } .asbtns .sbtn { flex: 0 0 auto; }
+  .asform { display: flex; gap: 8px; align-items: flex-end; margin-top: 8px; }
+  .asform textarea { flex: 1; font: inherit; font-size: 16px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); color: var(--ink); resize: none; }
+  .asempty { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; } .asempty p { margin: 0; }
+  .aseg { text-align: left; font: inherit; font-size: 14px; padding: 9px 12px; border: 1px dashed var(--line); border-radius: 10px; background: none; color: var(--ink); cursor: pointer; max-width: 560px; }
+  .aslead { display: grid; grid-template-columns: 1fr; gap: 6px; } .aslead label, label.aslead { display: flex; align-items: center; gap: 10px; font-size: 14px; } .aslead span { flex: 0 0 120px; }
+  .aslead select, .aslead input { flex: 1; font: inherit; padding: 7px 9px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--ink); }
+  @media (min-width: 900px) { .aslead { grid-template-columns: 1fr 1fr; column-gap: 20px; } }
   .opsacts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: -2px 0 16px; }
   @media (min-width: 900px) { .opsacts { display: flex; justify-content: flex-start; } .opsacts .big { width: auto; padding: 0 20px; } }
   .ophist { padding: 18px 4px 10px; border-top: 1px solid var(--line); margin-top: 8px; }
@@ -1720,7 +1753,7 @@
 </nav>
 
 <script>
-const MGR_HASH = 'EoTz-F425uhf';
+const MGR_HASH = 'LTEt05-SbEBA';
 const OPT = {
   work: ['Drop-off', 'Setup', 'Teardown', 'Pickup'],
   crewSize: ['1', '2', '3', '4', '5', '6+'],
@@ -1819,6 +1852,7 @@ const ICON_PATHS = {
   user: '<circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-4 4.5-6 8-6s6.5 2 8 6"/>',
   plus: '<path d="M12 5v14M5 12h14"/>',
   x: '<path d="M6 6l12 12M18 6L6 18"/>',
+  chat: '<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.4A8 8 0 1 1 21 12z"/><path d="M8.5 11h7M8.5 14h4"/>',
   bell: '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',
   lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
   bolt: '<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>',
@@ -1940,9 +1974,9 @@ function goUp() {
 /* ---------- Chrome: tab bar, top bar, theme ---------- */
 function setChrome(view, title) {
   if (view !== 'list' && view !== 'pin') armBack();
-  const pushed = view === 'form' || view === 'truck' || view === 'runback' || view === 'rbadd' || view === 'checkout' || view === 'tasks' || view === 'mgrnotdone' || view === 'mgrfix' || view === 'mgrreview' || view === 'mgraccounts' || view === 'mgrcheckouts' || view === 'mgrdamage' || view === 'mgrmedia' || view === 'mgrrb' || view === 'mgrmaps' || view === 'mgrpart' || view === 'mgrrep' || view === 'profile' || view === 'mgrcrew' || view === 'mgrcrewp';
+  const pushed = view === 'form' || view === 'truck' || view === 'runback' || view === 'rbadd' || view === 'checkout' || view === 'tasks' || view === 'mgrnotdone' || view === 'mgrfix' || view === 'mgrreview' || view === 'mgraccounts' || view === 'mgrcheckouts' || view === 'mgrdamage' || view === 'mgrmedia' || view === 'mgrrb' || view === 'mgrmaps' || view === 'mgrpart' || view === 'mgrrep' || view === 'profile' || view === 'mgrcrew' || view === 'mgrcrewp' || view === 'mgrassist';
   const bl = $('#backLbl');
-  if (bl) bl.textContent = (view === 'mgrfix' || view === 'mgrreview' || view === 'mgraccounts' || view === 'mgrnotdone' || view === 'mgrcheckouts' || view === 'mgrdamage' || view === 'mgrmedia' || view === 'mgrrb' || view === 'mgrpart' || view === 'mgrmaps' || view === 'mgrcrew') ? (fixOnly() ? 'Today' : 'Operations') : view === 'mgrcrewp' ? 'Crew' : (EDIT && view === 'form') ? (EDIT.from === 'review' ? 'Review' : EDIT.from === 'rep' ? 'Job report' : EDIT.from === 'dash' ? 'Manager' : EDIT.from === 'jobs' ? 'Today' : 'Fix reports') : 'Today';
+  if (bl) bl.textContent = (view === 'mgrfix' || view === 'mgrreview' || view === 'mgraccounts' || view === 'mgrnotdone' || view === 'mgrcheckouts' || view === 'mgrdamage' || view === 'mgrmedia' || view === 'mgrrb' || view === 'mgrpart' || view === 'mgrmaps' || view === 'mgrcrew') ? (fixOnly() ? 'Today' : 'Operations') : view === 'mgrcrewp' ? 'Crew' : view === 'mgrassist' ? 'Owner' : (EDIT && view === 'form') ? (EDIT.from === 'review' ? 'Review' : EDIT.from === 'rep' ? 'Job report' : EDIT.from === 'dash' ? 'Manager' : EDIT.from === 'jobs' ? 'Today' : 'Fix reports') : 'Today';
   const tabs = ['list', 'calendar', 'scores', 'manager', 'mgrlogin', 'settings', 'me'].indexOf(view) !== -1;
   $('#topbar').classList.toggle('pushed', pushed);
   $('#htitle').textContent = pushed ? (title || '') : '';
@@ -2138,7 +2172,7 @@ const RANK = { Crew: 1, Lead: 2, Supervisor: 2.5, Manager: 3, Owner: 4 };
    arrives, a best guess from the position so screens don't flash in and out. The server checks every call anyway. */
 let ACCESS = null;
 try { ACCESS = JSON.parse(localStorage.getItem('aceAccess') || 'null'); } catch (e) { ACCESS = null; }
-const ACCESS_GUESS = { ops: 2.5, review: 2.5, fixown: 2, fixall: 3, checkout: 2.5, damage: 3, runbacks: 3, rblist: 2.5, rblog: 2.5, media: 2.5, profiles: 2.5, crewmgr: 3, starttimes: 3, sitemaps: 2.5, siteundo: 4, participation: 3, decorprep: 9, tasks: 2.5, scores: 2.5, scoreadj: 3, upload: 3, sales: 4, settings: 4, accounts: 4 };
+const ACCESS_GUESS = { ops: 2.5, review: 2.5, fixown: 2, fixall: 3, checkout: 2.5, damage: 3, runbacks: 3, rblist: 2.5, rblog: 2.5, media: 2.5, profiles: 2.5, crewmgr: 3, starttimes: 3, sitemaps: 2.5, siteundo: 4, participation: 3, decorprep: 9, tasks: 2.5, scores: 2.5, scoreadj: 3, upload: 3, sales: 4, assistant: 4, settings: 4, accounts: 4 };
 function can(id) {
   if (ACCESS && ACCESS.role === ROLE && typeof ACCESS[id] === 'boolean') return ACCESS[id];
   if (!ROLE && MGR_PIN) return id !== 'sales' && id !== 'settings' && id !== 'accounts' ? true : NAV_OWNER; // shared manager / owner PIN
@@ -6805,6 +6839,7 @@ const ACTIONS = {
       if (VIEW === 'profile') { profBack(); return; }
       if (VIEW === 'mgrrep') { repBack(); return; }
       if (VIEW === 'mgrcrewp') { loadCrew(); return; }
+      if (VIEW === 'mgrassist') { loadManager(); return; }
       if (VIEW === 'runback' && RB && RB.source === 'Office') { loadRbReview(); return; }
       if (VIEW === 'rbadd') { rbAddBack(); return; }
       if (VIEW === 'mgrfix' || VIEW === 'mgrreview' || VIEW === 'mgraccounts' || VIEW === 'mgrnotdone' || VIEW === 'mgrcheckouts' || VIEW === 'mgrdamage' || VIEW === 'mgrmedia' || VIEW === 'mgrrb' || VIEW === 'mgrpart' || VIEW === 'mgrmaps' || VIEW === 'mgrcrew') { if (fixOnly()) loadJobs(); else loadManager(); return; }
@@ -6813,7 +6848,7 @@ const ACTIONS = {
       loadJobs();
     })();
   },
-  refresh: (el) => { RETURN_TO = null; if (VIEW === 'scores') loadScores(); else if (VIEW === 'calendar') loadCalendar(); else if (VIEW === 'manager') loadManager(false, true); else if (VIEW === 'mgrfix') loadFix(FIX_DATE); else if (VIEW === 'mgrreview') loadReview(); else if (VIEW === 'mgraccounts') loadAccounts(); else if (VIEW === 'mgrcheckouts') loadCheckouts(); else if (VIEW === 'mgrdamage') loadDamage(); else if (VIEW === 'mgrlogin') showMgrLogin(); else if (VIEW === 'mgrpart') loadPartWeek(); else if (VIEW === 'mgrrep') loadReportDetail(); else if (VIEW === 'profile') loadProfile('', true); else if (VIEW === 'mgrmaps') loadSiteMaps(); else if (VIEW === 'mgrcrew') loadCrew(true); else if (VIEW === 'mgrcrewp') loadCrewPerson(CRP_KEY, true); else loadJobs(); },
+  refresh: (el) => { RETURN_TO = null; if (VIEW === 'scores') loadScores(); else if (VIEW === 'calendar') loadCalendar(); else if (VIEW === 'manager') loadManager(false, true); else if (VIEW === 'mgrfix') loadFix(FIX_DATE); else if (VIEW === 'mgrreview') loadReview(); else if (VIEW === 'mgraccounts') loadAccounts(); else if (VIEW === 'mgrcheckouts') loadCheckouts(); else if (VIEW === 'mgrdamage') loadDamage(); else if (VIEW === 'mgrlogin') showMgrLogin(); else if (VIEW === 'mgrpart') loadPartWeek(); else if (VIEW === 'mgrrep') loadReportDetail(); else if (VIEW === 'profile') loadProfile('', true); else if (VIEW === 'mgrmaps') loadSiteMaps(); else if (VIEW === 'mgrcrew') loadCrew(true); else if (VIEW === 'mgrcrewp') loadCrewPerson(CRP_KEY, true); else if (VIEW === 'mgrassist') openAssistant(); else loadJobs(); },
   scores: (el) => { loadScores(); },
   manager: (el) => {
     if (el && el.dataset && el.dataset.m && window.matchMedia('(min-width: 900px)').matches && !fixOnly()) { MGR_MODE = el.dataset.m; try { localStorage.setItem('aceMgrMode', MGR_MODE); } catch (e) {} }
