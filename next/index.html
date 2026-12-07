@@ -11,7 +11,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="../favicon-32.png" sizes="32x32">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
-<script>window.ACE_API = "https://script.google.com/macros/s/AKfycbyntfH-As7scfhvSp8JK3xskHSYJKeLmz3hUjyozvto7i8meIHAe_G4b-aiDARuTnEC/exec"; window.ACE_WEB = {"build":"b4dd42d71d","push":false,"channel":"next"};</script>
+<script>window.ACE_API = "https://script.google.com/macros/s/AKfycbyntfH-As7scfhvSp8JK3xskHSYJKeLmz3hUjyozvto7i8meIHAe_G4b-aiDARuTnEC/exec"; window.ACE_WEB = {"build":"c4d8decc18","push":false,"channel":"next"};</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -791,9 +791,9 @@
   .asform textarea { flex: 1; font: inherit; font-size: 16px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); color: var(--ink); resize: none; }
   .asempty { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; } .asempty p { margin: 0; }
   .aseg { text-align: left; font: inherit; font-size: 14px; padding: 9px 12px; border: 1px dashed var(--line); border-radius: 10px; background: none; color: var(--ink); cursor: pointer; max-width: 560px; }
-  .aslead { display: grid; grid-template-columns: 1fr; gap: 6px; } .aslead label, label.aslead { display: flex; align-items: center; gap: 10px; font-size: 14px; } .aslead span { flex: 0 0 120px; }
-  .aslead select, .aslead input { flex: 1; font: inherit; padding: 7px 9px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--ink); }
-  @media (min-width: 900px) { .aslead { grid-template-columns: 1fr 1fr; column-gap: 20px; } }
+  .setrow .asldsel, .setrow .ascap { flex: 0 0 auto; width: 240px; max-width: 48%; font: inherit; font-size: 15px; padding: 9px 12px; min-height: 44px; border: 1px solid var(--line); border-radius: 12px; background: var(--card2); color: var(--ink); }
+  .setrow .ascap { width: 110px; text-align: right; }
+  .setrow .asldsel:focus, .setrow .ascap:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft); }
   .opsacts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: -2px 0 16px; }
   @media (min-width: 900px) { .opsacts { display: flex; justify-content: flex-start; } .opsacts .big { width: auto; padding: 0 20px; } }
   .ophist { padding: 18px 4px 10px; border-top: 1px solid var(--line); margin-top: 8px; }
@@ -1753,7 +1753,7 @@
 </nav>
 
 <script>
-const MGR_HASH = 'LTEt05-SbEBA';
+const MGR_HASH = 'sd8csr4-qK4s';
 const OPT = {
   work: ['Drop-off', 'Setup', 'Teardown', 'Pickup'],
   crewSize: ['1', '2', '3', '4', '5', '6+'],
