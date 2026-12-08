@@ -11,7 +11,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="../favicon-32.png" sizes="32x32">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
-<script>window.ACE_API = "https://script.google.com/macros/s/AKfycbyntfH-As7scfhvSp8JK3xskHSYJKeLmz3hUjyozvto7i8meIHAe_G4b-aiDARuTnEC/exec"; window.ACE_WEB = {"build":"c3d68879a0","push":false,"channel":"next"};</script>
+<script>window.ACE_API = "https://script.google.com/macros/s/AKfycbyntfH-As7scfhvSp8JK3xskHSYJKeLmz3hUjyozvto7i8meIHAe_G4b-aiDARuTnEC/exec"; window.ACE_WEB = {"build":"e0624c7eab","push":false,"channel":"next"};</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1720,7 +1720,7 @@
 </nav>
 
 <script>
-const MGR_HASH = '-Rk94SgEOi0Q';
+const MGR_HASH = 'bXS6insOII03';
 const OPT = {
   work: ['Drop-off', 'Setup', 'Teardown', 'Pickup'],
   crewSize: ['1', '2', '3', '4', '5', '6+'],
@@ -5482,9 +5482,13 @@ function lcFind(key) {
   for (const v of d.vehicles) { const j = v.jobs.find((x) => x.key === key); if (j) return { v, j }; }
   return null;
 }
+/** Weekends (Sat, Sun): Loaded is enough to be Ready; a manager's Verified is optional (no manager may be around). */
+function lcWeekend() { const k = LAST_DATA && LAST_DATA.dateKey; if (!k) return false; const p = k.split('-'); const w = new Date(+p[0], +p[1] - 1, +p[2]).getDay(); return w === 0 || w === 6; }
+/** verified = Ready: Loaded and Verified, or just Loaded on a weekend. */
 function lcCount(v) {
   const need = v.jobs.filter((j) => j.lc);
-  return { need: need.length, loaded: need.filter((j) => j.lc.loaded).length, verified: need.filter((j) => j.lc.loaded && j.lc.verified).length };
+  const wk = lcWeekend();
+  return { need: need.length, loaded: need.filter((j) => j.lc.loaded).length, verified: need.filter((j) => j.lc.loaded && (j.lc.verified || wk)).length, checked: need.filter((j) => j.lc.loaded && j.lc.verified).length, weekend: wk };
 }
 function lcWho(c) {
   if (!c) return '';
@@ -5498,7 +5502,7 @@ function lcRowInner(j) {
     return `<button class="lcb${c ? ' on' : ''}" data-act="lc" data-key="${esc(j.key)}" data-step="${step}" aria-pressed="${c ? 'true' : 'false'}">
       <span class="lcbox">${c ? icon('check') : ''}</span><span class="lct"><b>${label}</b><small>${c ? lcWho(c) : who}</small></span></button>`;
   };
-  return b('loaded', 'Loaded', 'Truck or loading lead') + b('verified', 'Verified', l.loaded ? 'Manager, a different person' : 'Manager, after Loaded');
+  return b('loaded', 'Loaded', 'Truck or loading lead') + b('verified', 'Verified', lcWeekend() ? 'Optional on weekends' : l.loaded ? 'Manager, a different person' : 'Manager, after Loaded');
 }
 function lcRow(j) {
   if (!j.lc) return '';
@@ -5506,7 +5510,9 @@ function lcRow(j) {
 }
 function lcBadgeInner(v) {
   const n = lcCount(v);
+  if (n.verified === n.need && n.weekend && n.checked < n.need) return `${icon('check')}<span><b>Ready to roll</b> · all ${n.need} ${n.need === 1 ? 'job' : 'jobs'} loaded. Weekend: no manager check needed, start the day as normal.</span>`;
   if (n.verified === n.need) return `${icon('check')}<span><b>Ready to roll</b> · all ${n.need} ${n.need === 1 ? 'job' : 'jobs'} loaded and verified</span>`;
+  if (n.weekend) return `${icon('box')}<span><b>Load check</b> · Loaded ${n.loaded}/${n.need} · Weekend: Loaded is all you need</span>`;
   return `${icon('box')}<span><b>Load check</b> · Loaded ${n.loaded}/${n.need} · Verified ${n.verified}/${n.need}</span>`;
 }
 function lcBadge(v) {
@@ -5579,7 +5585,8 @@ function lcMissingFor(dateKey, vehicle) {
   if (!v) return null;
   const n = lcCount(v);
   if (!n.need) return null;
-  return { need: n.need, block: !!d.loadCheckBlock, missing: v.jobs.filter((j) => j.lc && !(j.lc.loaded && j.lc.verified)).map((j) => j.jobName + (j.lc.loaded ? ' (needs Verified)' : ' (needs Loaded and Verified)')) };
+  const wk = n.weekend;
+  return { need: n.need, block: !!d.loadCheckBlock, weekend: wk, missing: v.jobs.filter((j) => j.lc && !(j.lc.loaded && (j.lc.verified || wk))).map((j) => j.jobName + (j.lc.loaded ? ' (needs Verified)' : wk ? ' (needs Loaded)' : ' (needs Loaded and Verified)')) };
 }
 function lcStartWarn(d) {
   const m = lcMissingFor(d.dateKey, d.vehicle);
