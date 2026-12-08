@@ -11,7 +11,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="../favicon-32.png" sizes="32x32">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
-<script>window.ACE_API = "https://script.google.com/macros/s/AKfycbyntfH-As7scfhvSp8JK3xskHSYJKeLmz3hUjyozvto7i8meIHAe_G4b-aiDARuTnEC/exec"; window.ACE_WEB = {"build":"6b41d22d3f","push":false,"channel":"next"};</script>
+<script>window.ACE_API = "https://script.google.com/macros/s/AKfycbyntfH-As7scfhvSp8JK3xskHSYJKeLmz3hUjyozvto7i8meIHAe_G4b-aiDARuTnEC/exec"; window.ACE_WEB = {"build":"f46416cba7","push":false,"channel":"next"};</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -761,6 +761,30 @@
   .wtchk { display: flex; align-items: center; gap: 8px; min-height: 44px; font-weight: 600; }
   .wtchk input { width: 22px; height: 22px; }
   /* Operations board */
+  /* Refunds & delay money */
+  .mnyears, .mntabs, .mnby { margin: 0 0 12px; }
+  .mntiles { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin: 0 0 14px; }
+  @media (min-width: 900px) { .mntiles { grid-template-columns: repeat(4, 1fr); } }
+  .mntile { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; display: flex; flex-direction: column; gap: 2px; }
+  .mntile small { color: var(--muted); font-size: 12.5px; } .mntile b { font-size: 22px; letter-spacing: -.01em; } .mntile b.bad { color: var(--bad); } .mntile span { color: var(--muted); font-size: 12.5px; }
+  .mnhead { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; } .mnhead h3 { margin: 0; }
+  .mnbars { display: flex; flex-direction: column; gap: 8px; margin-top: 4px; }
+  .mnbar { display: grid; grid-template-columns: minmax(90px, 1.2fr) 2fr auto auto; align-items: center; gap: 10px; font-size: 14px; }
+  .mnbl { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .mnbt { height: 10px; background: var(--card2); border-radius: 6px; overflow: hidden; } .mnbt i { display: block; height: 100%; background: var(--accent); border-radius: 6px; }
+  .mnbar small { color: var(--muted); min-width: 52px; text-align: right; }
+  .mnrow { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 10px 0; border-top: 1px solid var(--line); cursor: pointer; }
+  .mnrow.col { flex-direction: column; align-items: stretch; cursor: default; } .mnrowt { display: flex; justify-content: space-between; gap: 12px; }
+  .mnrow div > small, .mnrowt small { display: block; color: var(--muted); font-size: 13px; margin-top: 2px; }
+  .mnbill { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 13.5px; }
+  .mnbill select { font: inherit; padding: 6px 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--card2); color: var(--ink); }
+  .mnsplit { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13.5px; color: var(--muted); margin-bottom: 6px; } .mnsplit b { color: var(--ink); }
+  .mnform { display: flex; flex-direction: column; gap: 10px; } .mnform label { display: flex; align-items: center; gap: 10px; font-size: 14px; } .mnform label.col { align-items: flex-start; }
+  .mnform label > span { flex: 0 0 120px; color: var(--muted); }
+  .mnform input, .mnform select, .mnform textarea { flex: 1; min-width: 0; font: inherit; font-size: 16px; padding: 9px 11px; border: 1px solid var(--line); border-radius: 10px; background: var(--card2); color: var(--ink); }
+  .mnrowin { flex: 1; display: flex; gap: 8px; min-width: 0; } .mnrowin input { flex: 1; } .mnrowin .sbtn { flex: 0 0 auto; width: auto; }
+  .mnsheet { padding: 0; }
+  @media (max-width: 899px) { .mnform label { flex-direction: column; align-items: stretch; gap: 4px; } .mnform label > span { flex: none; font-size: 13px; } .mnform label > input, .mnform label > select, .mnform label > textarea, .mnform .mnrowin { width: 100%; } .mnbar { grid-template-columns: minmax(80px, 1fr) 1fr auto; } .mnbar small { display: none; } }
+  .sheetbtns { display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
   /* Ops assistant */
   .asopen { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; margin: 0 0 14px; color: var(--ink); font: inherit; cursor: pointer; }
   .asopen > .ic:first-child { width: 28px; height: 28px; flex: none; color: var(--accent); }
@@ -1754,7 +1778,7 @@
 </nav>
 
 <script>
-const MGR_HASH = 'qHhFvsOr_18k';
+const MGR_HASH = 'MNVr8GCzTO_h';
 const OPT = {
   work: ['Drop-off', 'Setup', 'Teardown', 'Pickup'],
   crewSize: ['1', '2', '3', '4', '5', '6+'],
@@ -1975,9 +1999,9 @@ function goUp() {
 /* ---------- Chrome: tab bar, top bar, theme ---------- */
 function setChrome(view, title) {
   if (view !== 'list' && view !== 'pin') armBack();
-  const pushed = view === 'form' || view === 'truck' || view === 'runback' || view === 'rbadd' || view === 'checkout' || view === 'tasks' || view === 'mgrnotdone' || view === 'mgrfix' || view === 'mgrreview' || view === 'mgraccounts' || view === 'mgrcheckouts' || view === 'mgrdamage' || view === 'mgrmedia' || view === 'mgrrb' || view === 'mgrmaps' || view === 'mgrpart' || view === 'mgrrep' || view === 'profile' || view === 'mgrcrew' || view === 'mgrcrewp' || view === 'mgrassist';
+  const pushed = view === 'form' || view === 'truck' || view === 'runback' || view === 'rbadd' || view === 'checkout' || view === 'tasks' || view === 'mgrnotdone' || view === 'mgrfix' || view === 'mgrreview' || view === 'mgraccounts' || view === 'mgrcheckouts' || view === 'mgrdamage' || view === 'mgrmedia' || view === 'mgrrb' || view === 'mgrmaps' || view === 'mgrpart' || view === 'mgrrep' || view === 'profile' || view === 'mgrcrew' || view === 'mgrcrewp' || view === 'mgrassist' || view === 'mgrmoney';
   const bl = $('#backLbl');
-  if (bl) bl.textContent = (view === 'mgrfix' || view === 'mgrreview' || view === 'mgraccounts' || view === 'mgrnotdone' || view === 'mgrcheckouts' || view === 'mgrdamage' || view === 'mgrmedia' || view === 'mgrrb' || view === 'mgrpart' || view === 'mgrmaps' || view === 'mgrcrew') ? (fixOnly() ? 'Today' : 'Operations') : view === 'mgrcrewp' ? 'Crew' : view === 'mgrassist' ? 'Owner' : (EDIT && view === 'form') ? (EDIT.from === 'review' ? 'Review' : EDIT.from === 'rep' ? 'Job report' : EDIT.from === 'dash' ? 'Manager' : EDIT.from === 'jobs' ? 'Today' : 'Fix reports') : 'Today';
+  if (bl) bl.textContent = (view === 'mgrfix' || view === 'mgrreview' || view === 'mgraccounts' || view === 'mgrnotdone' || view === 'mgrcheckouts' || view === 'mgrdamage' || view === 'mgrmedia' || view === 'mgrrb' || view === 'mgrpart' || view === 'mgrmaps' || view === 'mgrcrew') ? (fixOnly() ? 'Today' : 'Operations') : view === 'mgrcrewp' ? 'Crew' : view === 'mgrassist' ? 'Owner' : view === 'mgrmoney' ? (can('sales') ? 'Owner' : 'Operations') : (EDIT && view === 'form') ? (EDIT.from === 'review' ? 'Review' : EDIT.from === 'rep' ? 'Job report' : EDIT.from === 'dash' ? 'Manager' : EDIT.from === 'jobs' ? 'Today' : 'Fix reports') : 'Today';
   const tabs = ['list', 'calendar', 'scores', 'manager', 'mgrlogin', 'settings', 'me'].indexOf(view) !== -1;
   $('#topbar').classList.toggle('pushed', pushed);
   $('#htitle').textContent = pushed ? (title || '') : '';
@@ -2173,7 +2197,7 @@ const RANK = { Crew: 1, Lead: 2, Supervisor: 2.5, Manager: 3, Owner: 4 };
    arrives, a best guess from the position so screens don't flash in and out. The server checks every call anyway. */
 let ACCESS = null;
 try { ACCESS = JSON.parse(localStorage.getItem('aceAccess') || 'null'); } catch (e) { ACCESS = null; }
-const ACCESS_GUESS = { ops: 2.5, review: 2.5, fixown: 2, fixall: 3, checkout: 2.5, damage: 3, runbacks: 3, rblist: 2.5, rblog: 2.5, media: 2.5, profiles: 2.5, crewmgr: 3, starttimes: 3, sitemaps: 2.5, siteundo: 4, participation: 3, decorprep: 9, tasks: 2.5, scores: 2.5, scoreadj: 3, upload: 3, sales: 4, assistant: 4, settings: 4, accounts: 4 };
+const ACCESS_GUESS = { ops: 2.5, review: 2.5, fixown: 2, fixall: 3, checkout: 2.5, damage: 3, runbacks: 3, rblist: 2.5, rblog: 2.5, media: 2.5, profiles: 2.5, crewmgr: 3, starttimes: 3, sitemaps: 2.5, siteundo: 4, participation: 3, decorprep: 9, tasks: 2.5, scores: 2.5, scoreadj: 3, upload: 3, sales: 4, refunds: 3, assistant: 4, settings: 4, accounts: 4 };
 function can(id) {
   if (ACCESS && ACCESS.role === ROLE && typeof ACCESS[id] === 'boolean') return ACCESS[id];
   if (!ROLE && MGR_PIN) return id !== 'sales' && id !== 'settings' && id !== 'accounts' ? true : NAV_OWNER; // shared manager / owner PIN
@@ -6840,7 +6864,7 @@ const ACTIONS = {
       if (VIEW === 'profile') { profBack(); return; }
       if (VIEW === 'mgrrep') { repBack(); return; }
       if (VIEW === 'mgrcrewp') { loadCrew(); return; }
-      if (VIEW === 'mgrassist') { loadManager(); return; }
+      if (VIEW === 'mgrassist' || VIEW === 'mgrmoney') { loadManager(); return; }
       if (VIEW === 'runback' && RB && RB.source === 'Office') { loadRbReview(); return; }
       if (VIEW === 'rbadd') { rbAddBack(); return; }
       if (VIEW === 'mgrfix' || VIEW === 'mgrreview' || VIEW === 'mgraccounts' || VIEW === 'mgrnotdone' || VIEW === 'mgrcheckouts' || VIEW === 'mgrdamage' || VIEW === 'mgrmedia' || VIEW === 'mgrrb' || VIEW === 'mgrpart' || VIEW === 'mgrmaps' || VIEW === 'mgrcrew') { if (fixOnly()) loadJobs(); else loadManager(); return; }
@@ -6849,7 +6873,7 @@ const ACTIONS = {
       loadJobs();
     })();
   },
-  refresh: (el) => { RETURN_TO = null; if (VIEW === 'scores') loadScores(); else if (VIEW === 'calendar') loadCalendar(); else if (VIEW === 'manager') loadManager(false, true); else if (VIEW === 'mgrfix') loadFix(FIX_DATE); else if (VIEW === 'mgrreview') loadReview(); else if (VIEW === 'mgraccounts') loadAccounts(); else if (VIEW === 'mgrcheckouts') loadCheckouts(); else if (VIEW === 'mgrdamage') loadDamage(); else if (VIEW === 'mgrlogin') showMgrLogin(); else if (VIEW === 'mgrpart') loadPartWeek(); else if (VIEW === 'mgrrep') loadReportDetail(); else if (VIEW === 'profile') loadProfile('', true); else if (VIEW === 'mgrmaps') loadSiteMaps(); else if (VIEW === 'mgrcrew') loadCrew(true); else if (VIEW === 'mgrcrewp') loadCrewPerson(CRP_KEY, true); else if (VIEW === 'mgrassist') openAssistant(); else loadJobs(); },
+  refresh: (el) => { RETURN_TO = null; if (VIEW === 'scores') loadScores(); else if (VIEW === 'calendar') loadCalendar(); else if (VIEW === 'manager') loadManager(false, true); else if (VIEW === 'mgrfix') loadFix(FIX_DATE); else if (VIEW === 'mgrreview') loadReview(); else if (VIEW === 'mgraccounts') loadAccounts(); else if (VIEW === 'mgrcheckouts') loadCheckouts(); else if (VIEW === 'mgrdamage') loadDamage(); else if (VIEW === 'mgrlogin') showMgrLogin(); else if (VIEW === 'mgrpart') loadPartWeek(); else if (VIEW === 'mgrrep') loadReportDetail(); else if (VIEW === 'profile') loadProfile('', true); else if (VIEW === 'mgrmaps') loadSiteMaps(); else if (VIEW === 'mgrcrew') loadCrew(true); else if (VIEW === 'mgrcrewp') loadCrewPerson(CRP_KEY, true); else if (VIEW === 'mgrassist') openAssistant(); else if (VIEW === 'mgrmoney') loadMoney(); else loadJobs(); },
   scores: (el) => { loadScores(); },
   manager: (el) => {
     if (el && el.dataset && el.dataset.m && window.matchMedia('(min-width: 900px)').matches && !fixOnly()) { MGR_MODE = el.dataset.m; try { localStorage.setItem('aceMgrMode', MGR_MODE); } catch (e) {} }
