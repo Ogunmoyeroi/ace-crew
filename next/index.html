@@ -11,7 +11,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="../favicon-32.png" sizes="32x32">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
-<script>window.ACE_API = "https://script.google.com/macros/s/AKfycbyntfH-As7scfhvSp8JK3xskHSYJKeLmz3hUjyozvto7i8meIHAe_G4b-aiDARuTnEC/exec"; window.ACE_WEB = {"build":"b88bde1c31","push":false,"channel":"next"};</script>
+<script>window.ACE_API = "https://script.google.com/macros/s/AKfycbyntfH-As7scfhvSp8JK3xskHSYJKeLmz3hUjyozvto7i8meIHAe_G4b-aiDARuTnEC/exec"; window.ACE_WEB = {"build":"be2fbf5778","push":false,"channel":"next"};</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -54,6 +54,13 @@
     --side: #0B0B0C; --side-ink: #D1D1D6; --side-mute: #8E8E93;
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  /* Phones: no double-tap zoom (taps register right away), no font boost, and no iPhone zoom-in on text boxes. */
+  html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; touch-action: manipulation; }
+  button, a, label, summary, [data-act], input, select, textarea { touch-action: manipulation; }
+  input:where([type=date], [type=time], [type=email], [type=search], [type=url], [type=datetime-local], [type=month]), input:not([type]) { font-size: 16px; }
+  @media (pointer: coarse) {
+    .pillsel select, .sfixo input, .lxrow select, .rbfsel select, .mnbill select { font-size: 16px !important; }
+  }
   html { background: var(--bg); }
   body { margin: 0; background: var(--bg); color: var(--ink); letter-spacing: -0.01em;
     font: 17px/1.4 "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI Variable Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
@@ -195,6 +202,7 @@
   .irow { display: flex; gap: 9px; align-items: flex-start; color: var(--ink); }
   .irow .ic { width: 16px; height: 16px; color: var(--muted); margin-top: 2px; }
   a.irow, .irow a { color: var(--accent); font-weight: 500; }
+  a.irow { padding-top: 6px; padding-bottom: 6px; margin-top: -6px; margin-bottom: -6px; }
   a.irow .ic { color: var(--accent); }
   .irow.alert { color: var(--warn); font-weight: 600; }
   .irow.alert .ic { color: var(--warn); }
@@ -468,7 +476,7 @@
   .moved { font-size: 13px; color: var(--warn); margin-top: 2px; display: flex; align-items: center; gap: 4px; }
   .moved .ic { width: 15px; height: 15px; }
   .signedas { font-size: 13px; color: var(--muted); margin-top: 4px; }
-  .signedas .linkbtn { display: inline; width: auto; margin: 0; padding: 0; min-height: 0; font-size: 13px; }
+  .signedas .linkbtn { display: inline-block; width: auto; margin: -12px -8px; padding: 12px 8px; min-height: 0; font-size: 13px; }
   .asline { font-size: 15px; color: var(--ink2); padding: 10px 12px; border-radius: 10px; background: var(--card2); }
   .kpis { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 18px; }
   .kpi { background: var(--card); border-radius: 14px; padding: 12px 14px; box-shadow: var(--shadow); min-width: 0; }
@@ -1742,7 +1750,7 @@
 </nav>
 
 <script>
-const MGR_HASH = 'iwydrhJPigaA';
+const MGR_HASH = 'kJnnr6gBNiwL';
 const OPT = {
   work: ['Drop-off', 'Setup', 'Teardown', 'Pickup'],
   crewSize: ['1', '2', '3', '4', '5', '6+'],
@@ -2619,13 +2627,13 @@ async function loadScores(quiet) {
     save(d.full ? 'aceScoresM' : 'aceScores', d);
     if (!d.full) { try { localStorage.removeItem('aceScoresM'); } catch (e) {} }
     if (VIEW !== 'scores') return;
-    keepScroll(q, () => renderScores(d));
+    maybeBg(q, () => keepScroll(q, () => renderScores(d)));
     LAST_LOAD = Date.now();
   } catch (e) {
     if (quiet || VIEW !== 'scores') return;
     if (!isNetErr(e)) { handleErr(e); return; }
     const c = read(key, null);
-    if (c) { c.fromCache = true; keepScroll(q, () => renderScores(c)); } else showNoCache();
+    if (c) { c.fromCache = true; maybeBg(q, () => keepScroll(q, () => renderScores(c))); } else showNoCache();
   }
 }
 
@@ -3341,6 +3349,34 @@ async function checkForUpdates() {
   CHECKING = false;
 }
 
+/* ---------- Touch steadiness ----------
+   Background updates (fresh data after the saved copy, live updates) wait until the finger is off the screen and
+   scrolling has stopped, so buttons never move under a tap that's already started. */
+let TOUCH_DOWN = 0, LAST_TOUCH = 0, LAST_SCROLL = 0;
+window.addEventListener('touchstart', (e) => { TOUCH_DOWN = e.touches.length; LAST_TOUCH = Date.now(); }, { passive: true, capture: true });
+window.addEventListener('touchend', (e) => { TOUCH_DOWN = e.touches.length; LAST_TOUCH = Date.now(); }, { passive: true, capture: true });
+window.addEventListener('touchcancel', (e) => { TOUCH_DOWN = e.touches.length; LAST_TOUCH = Date.now(); }, { passive: true, capture: true });
+window.addEventListener('scroll', () => { LAST_SCROLL = Date.now(); }, { passive: true });
+function userBusy() { const t = Date.now(); return TOUCH_DOWN > 0 || t - LAST_TOUCH < 600 || t - LAST_SCROLL < 250; }
+function bgRender(fn) {
+  const v = VIEW, start = Date.now();
+  const go = () => { if (VIEW !== v) return; if (userBusy() && Date.now() - start < 8000) { setTimeout(go, 200); return; } fn(); };
+  go();
+}
+function maybeBg(q, fn) { if (q) bgRender(fn); else fn(); }
+/* iPhone: when the keyboard closes, Safari can leave the screen shifted, so taps land a little above or below the
+   buttons. Put it back as soon as nothing is being typed in (here and in the home-screen app around us). */
+const IS_IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+document.addEventListener('focusout', () => {
+  setTimeout(() => {
+    const a = document.activeElement;
+    if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return;
+    if (IS_IOS) window.scrollTo(window.scrollX, window.scrollY);
+    pushPost({ type: 'settle' });
+  }, 80);
+});
+window.addEventListener('orientationchange', () => setTimeout(() => pushPost({ type: 'settle' }), 300));
+
 /* Pull down at the top of a screen to refresh. */
 let PTR = null;
 let PTR_BUSY = false;
@@ -3399,13 +3435,13 @@ async function loadJobs(quiet) {
     if (d.version) SEEN_VER = d.version;
     if (VIEW !== 'list' || OFFSET !== want) { flushOutbox(); return; }
     LAST_LOAD = Date.now();
-    renderJobs(d, q);
+    maybeBg(q, () => renderJobs(d, q));
   } catch (e) {
     if (VIEW !== 'list' || OFFSET !== want) { flushOutbox(); return; }
     if (q && LAST_DATA && !now) { flushOutbox(); return; }
     if (!isNetErr(e)) { handleErr(e); return; }
     const c = read(cacheKey, null);
-    if (c && c.dateKey === dayKeyFor(OFFSET)) { c.fromCache = true; renderJobs(c, q); }
+    if (c && c.dateKey === dayKeyFor(OFFSET)) { c.fromCache = true; maybeBg(q, () => renderJobs(c, q)); }
     else showNoCache();
   }
   flushOutbox();
@@ -3868,7 +3904,7 @@ async function loadCalendar(quiet) {
     }
     if (VIEW !== 'calendar' || seq !== CAL_SEQ) return;
     CAL.stale = false;
-    keepScroll(true, () => renderCalendar(false));
+    bgRender(() => keepScroll(true, () => renderCalendar(false)));
     LAST_LOAD = Date.now();
     calPrefetch();
   } catch (e) {
@@ -3876,7 +3912,7 @@ async function loadCalendar(quiet) {
     const msg = (e && e.message) || String(e);
     if (msg.indexOf('MANAGER') !== -1) { CAL_MODE = 'week'; return loadCalendar(); }
     if (!isNetErr(e) && !isOffline()) { if (!quiet) handleErr(e); return; }
-    if (CAL) { CAL.fromCache = true; keepScroll(true, () => renderCalendar(false)); } else if (!quiet) showNoCache();
+    if (CAL) { CAL.fromCache = true; bgRender(() => keepScroll(true, () => renderCalendar(false))); } else if (!quiet) showNoCache();
   }
 }
 /* Load the next week / month in the background so paging forward is instant. */
@@ -5874,10 +5910,11 @@ const WT_OPEN = new Set();
 async function loadTasks(quiet) {
   VIEW = 'tasks';
   setChrome('tasks', 'Tasks');
-  if (!WT) loading('Loading the warehouse board…');
+  const had = !!WT;
+  if (!WT) loading('Loading the warehouse board…'); else if (!quiet && !WT_FORM) renderTasks();
   try {
     WT = await callT('getTasks', 25000, PIN, typeof MGR_PIN === 'string' ? MGR_PIN : '');
-    if (VIEW === 'tasks' && !WT_FORM) keepScroll(quiet, renderTasks);
+    if (VIEW === 'tasks' && !WT_FORM) maybeBg(quiet || had, () => { if (!WT_FORM) keepScroll(true, renderTasks); });
   } catch (e) {
     if (isNetErr(e) && WT) { renderTasks(); toast('No signal. Showing the last copy.', true); return; }
     handleErr(e);

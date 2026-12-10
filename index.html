@@ -21,7 +21,7 @@
   * { box-sizing: border-box; }
   html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink);
     font: 16px/1.45 Montserrat, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; -webkit-font-smoothing: antialiased; }
-  body { overflow: hidden; }
+  body { overflow: hidden; position: fixed; inset: 0; overscroll-behavior: none; touch-action: manipulation; }
   /* The crew app fills the screen, below the phone's status bar. */
   #app { position: fixed; left: 0; right: 0; bottom: 0; top: env(safe-area-inset-top, 0); width: 100%; height: calc(100% - env(safe-area-inset-top, 0px)); border: 0; background: #f2f2f7; display: block; }
   .screen { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 24px 16px calc(24px + env(safe-area-inset-bottom, 0px)); text-align: center; background: var(--bg); transition: opacity .35s ease; }
@@ -281,6 +281,20 @@ function fromOurFrame(src) {
   } catch (x) {}
   return false;
 }
+/* iPhone: after the keyboard closes, Safari can leave this page scrolled a little, which shifts the app so taps land
+   above or below the buttons. Whenever the keyboard is closed, put the page back where it belongs. */
+function settle() {
+  var vv = window.visualViewport;
+  if (vv && vv.height < window.innerHeight * 0.8) return; // keyboard still open
+  if (window.scrollX || window.scrollY || document.documentElement.scrollTop || document.body.scrollTop) {
+    window.scrollTo(0, 0); document.documentElement.scrollTop = 0; document.body.scrollTop = 0;
+  }
+}
+if (window.visualViewport) {
+  window.visualViewport.addEventListener('resize', function () { setTimeout(settle, 60); setTimeout(settle, 400); });
+}
+window.addEventListener('scroll', function () { setTimeout(settle, 120); }, { passive: true });
+window.addEventListener('orientationchange', function () { setTimeout(settle, 350); });
 window.addEventListener('message', function (e) {
   var d = e.data, h = '';
   try { h = new URL(e.origin).hostname; } catch (x) { return; }
@@ -299,6 +313,7 @@ window.addEventListener('message', function (e) {
     }
     return;
   }
+  if (d.type === 'settle') { settle(); return; }
   if (d.type === 'hello') host();
   else if (d.type === 'on' && d.app && d.id) askPermission(d);
   else if (d.type === 'user' && d.app && d.id) {
