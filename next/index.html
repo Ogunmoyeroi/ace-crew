@@ -11,7 +11,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="../favicon-32.png" sizes="32x32">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
-<script>window.ACE_API = "https://script.google.com/macros/s/AKfycbyntfH-As7scfhvSp8JK3xskHSYJKeLmz3hUjyozvto7i8meIHAe_G4b-aiDARuTnEC/exec"; window.ACE_WEB = {"build":"597bca48d6","push":false,"channel":"next"};</script>
+<script>window.ACE_API = "https://script.google.com/macros/s/AKfycbyntfH-As7scfhvSp8JK3xskHSYJKeLmz3hUjyozvto7i8meIHAe_G4b-aiDARuTnEC/exec"; window.ACE_WEB = {"build":"36e750aaff","push":false,"channel":"next"};</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -5924,7 +5924,10 @@ function psPendingLine() {
 
 /* ---------- The pull sheet screen ---------- */
 let PS = null; // { key, job, contract, truck, sheet, checks, lc, weekend, by, at }
-const psCanEdit = () => !!((typeof MGR_PIN === 'string' && MGR_PIN) || (SIGNED && roleRank() >= 2));
+// Only managers and owners add or replace pull sheets; crew and leads just check items off.
+// A signed-in lead's manager token doesn't make them a manager here: go by their account's position.
+const psRank = () => (SIGNED ? roleRank() : (typeof MGR_PIN === 'string' && MGR_PIN ? 3 : 0));
+const psCanEdit = () => psRank() >= 3;
 async function openPullSheet(key, quiet) {
   const found = lcFind(key);
   VIEW = 'pullsheet';
@@ -5976,7 +5979,7 @@ function renderPullSheet() {
   const f = lcFind(PS.key);
   let h = `<div class="ltitle"><h1>${esc(PS.job || 'Pull sheet')}</h1><div class="lsub">${esc(PS.truck || '')}${PS.contract ? ' · #' + esc(PS.contract) : ''}</div></div>`;
   if (PS.none) {
-    h += `<div class="card center"><p class="muted">No pull sheet for this job yet.</p>${psCanEdit() ? `<button class="sbtn fill" data-act="psadd" data-key="${esc(PS.key)}">${icon('plus')} Add the pull sheet (PDF)</button><p class="muted" style="font-size:13px;margin-top:10px">Download it from Goodshuffle (Pull Sheet), then pick the PDF here.</p>` : '<p class="muted" style="font-size:14px">A lead or the office adds it from Goodshuffle.</p>'}</div>`;
+    h += `<div class="card center"><p class="muted">No pull sheet for this job yet.</p>${psCanEdit() ? `<button class="sbtn fill" data-act="psadd" data-key="${esc(PS.key)}">${icon('plus')} Add the pull sheet (PDF)</button><p class="muted" style="font-size:13px;margin-top:10px">Download it from Goodshuffle (Pull Sheet), then pick the PDF here.</p>` : '<p class="muted" style="font-size:14px">The office adds it from Goodshuffle.</p>'}</div>`;
   } else {
     h += `<div class="card pshead" id="psHead">${psHeadHtml()}<div class="pssrc">From Goodshuffle${PS.sheet.sales ? ' · sales lead ' + esc(PS.sheet.sales) : ''}${PS.by ? ' · added by ' + esc(PS.by) + (PS.at ? ' ' + esc(PS.at) : '') : ''}</div>
       ${PS.sheet.delivery ? `<div class="pssrc">${esc(PS.sheet.delivery)}</div>` : ''}</div>
@@ -6006,7 +6009,7 @@ async function psSet(id, n) {
   if (!PS || !PS.sheet) return;
   const who = SIGNED || ME || '';
   if (!SIGNED && !(typeof MGR_PIN === 'string' && MGR_PIN)) { toast('Sign in with your own account to check items, so it shows who loaded them.', true); return; }
-  if (PS.lc && PS.lc.verified && roleRank() < 3 && !(typeof MGR_PIN === 'string' && MGR_PIN)) { toast('This job is already verified. Ask a manager to change it.', true); return; }
+  if (PS.lc && PS.lc.verified && psRank() < 3) { toast('This job is already verified. Ask a manager to change it.', true); return; }
   const before = PS.checks[id] ? Object.assign({}, PS.checks[id]) : null;
   const n2 = new Date(), at = fmt12(`${pad(n2.getHours())}:${pad(n2.getMinutes())}`);
   if (n) PS.checks[id] = { n, by: who, at }; else delete PS.checks[id];
@@ -6033,7 +6036,7 @@ async function psAllDone() {
   const l = (f && f.j.lc) || PS.lc || {};
   if (l.loaded) return;
   const p = psProg();
-  const lead = (typeof MGR_PIN === 'string' && MGR_PIN) || roleRank() >= 2;
+  const lead = psRank() >= 2;
   if (!lead) { toast(`All ${p.total} lines are checked. A lead needs to tap Loaded.`); return; }
   if (!(await ask('Everything on the truck?', `All ${p.total} lines on the pull sheet are checked. Is it all loaded, strapped down, and ready to roll? This marks the job Loaded as ${SIGNED || ME || 'you'}.`, 'Yes, mark Loaded'))) return;
   psLoaded(`Pull sheet ${p.done}/${p.total} · strapped, ready to roll`);
