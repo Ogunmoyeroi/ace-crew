@@ -11,7 +11,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="../favicon-32.png" sizes="32x32">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
-<script>window.ACE_API = "https://script.google.com/macros/s/AKfycbyntfH-As7scfhvSp8JK3xskHSYJKeLmz3hUjyozvto7i8meIHAe_G4b-aiDARuTnEC/exec"; window.ACE_WEB = {"build":"d7b9c8ae0e","push":false,"channel":"next"};</script>
+<script>window.ACE_API = "https://script.google.com/macros/s/AKfycbyntfH-As7scfhvSp8JK3xskHSYJKeLmz3hUjyozvto7i8meIHAe_G4b-aiDARuTnEC/exec"; window.ACE_WEB = {"build":"d34c33bd0b","push":false,"channel":"next"};</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -322,6 +322,14 @@
   .psjob.ready .psmini > i { background: var(--ok); }
   .psshortn { color: var(--warn); font-weight: 700; }
   .psextran { color: var(--accent, var(--ink)); font-weight: 700; }
+  .psoth { display: inline-flex; align-items: center; gap: 4px; font-size: 13px; font-weight: 600; color: var(--ink2); }
+  .psoth .ic { width: 13px; height: 13px; }
+  .psby.short { color: var(--warn); }
+  .pssplit { display: flex; gap: 10px; align-items: flex-start; margin: 0 0 10px; padding: 12px 14px; border-radius: 12px; background: var(--fill); font-size: 14px; line-height: 1.4; }
+  .pssplit .ic { width: 18px; height: 18px; flex: none; margin-top: 1px; }
+  .psfilter { display: flex; gap: 8px; flex-wrap: wrap; margin: 0 0 6px; }
+  .psfilter button { min-height: 38px; padding: 0 14px; border: 1px solid var(--line); border-radius: 999px; background: var(--card); color: var(--ink2); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+  .psfilter button.on { background: var(--ink); color: var(--bg); border-color: var(--ink); }
   .psextra { display: inline-block; justify-self: start; margin-top: 2px; padding: 2px 8px; border-radius: 8px; background: var(--fill); font-size: 13px; font-weight: 700; color: var(--ink); }
   .psitem.extra .psqty { background: var(--ok-soft); color: var(--ok); }
   .psstep { display: flex; gap: 8px; align-items: stretch; margin-top: 12px; }
@@ -3355,7 +3363,7 @@ function applyOutbox(d) {
 /* ---------- Live updates ---------- */
 let SEEN_VER = '';
 let LAST_LOAD = 0;
-const LIVE_VIEWS = ['list', 'calendar', 'scores', 'manager', 'tasks'];
+const LIVE_VIEWS = ['list', 'calendar', 'scores', 'manager', 'tasks', 'pullsheet'];
 
 function updLine(d) {
   return `<div class="upd${d.stale ? ' stale' : ''}" data-saved="${d.savedAt || Date.now()}" data-cache="${d.fromCache ? 1 : 0}" data-stale="${d.stale ? 1 : 0}">${updText(d.savedAt, d.fromCache, d.stale)}</div>`;
@@ -3385,6 +3393,7 @@ function refreshView(quiet) {
   if (VIEW === 'calendar') return loadCalendar(quiet);
   if (VIEW === 'scores') return loadScores(quiet);
   if (VIEW === 'tasks') return WT_FORM ? Promise.resolve() : loadTasks(quiet);
+  if (VIEW === 'pullsheet') return PS && PS.key && !psQ().length ? openPullSheet(PS.key, true) : Promise.resolve();
   if (VIEW === 'manager') return loadManager(quiet);
   if (VIEW === 'mgrlogin') return Promise.resolve();
   return loadJobs(quiet);
@@ -5920,6 +5929,7 @@ async function psFlush() {
 function psAfterSave(x, r) {
   if (x.t === 'item' && PS && PS.key === x.key && r.check !== undefined) {
     if (!psQueued(x.key, x.id)) { if (r.check) PS.checks[x.id] = r.check; else delete PS.checks[x.id]; }
+    if (r.others) { PS.others = PS.others || {}; if (r.others.length) PS.others[x.id] = r.others; else delete PS.others[x.id]; }
     if (VIEW === 'pullsheet') psDrawItem(x.id);
   }
   if (r.lc) { const f = lcFind(x.key); if (f) { f.j.lc = r.lc; lcRedraw(f); } if (PS && PS.key === x.key) PS.lc = r.lc; }
@@ -5947,6 +5957,7 @@ const psRank = () => (SIGNED ? roleRank() : (typeof MGR_PIN === 'string' && MGR_
 const psCanEdit = () => psRank() >= 3;
 async function openPullSheet(key, quiet) {
   const found = lcFind(key);
+  if (!PS || PS.key !== key) PS_FILTER = 'all';
   VIEW = 'pullsheet';
   setChrome('pullsheet', 'Pull sheet');
   if (!quiet || !PS || PS.key !== key) loading('Opening the pull sheet…');
@@ -5954,7 +5965,7 @@ async function openPullSheet(key, quiet) {
     const r = await callT('getPullSheet', 20000, PIN, key);
     if (VIEW !== 'pullsheet') return;
     if (!r.ok) { toast(r.message, true); loadJobs(); return; }
-    PS = Object.assign({ checks: {} }, r);
+    PS = Object.assign({ checks: {}, others: {}, split: [] }, r);
     // Taps still waiting to send stay on screen.
     psQ().filter((x) => x.t === 'item' && x.key === key).forEach((x) => { if (x.n) PS.checks[x.id] = { n: x.n, by: x.by, at: 'waiting', leave: !!x.leave }; else delete PS.checks[x.id]; });
     save('acePs:' + key, PS);
@@ -5966,32 +5977,54 @@ async function openPullSheet(key, quiet) {
     handleErr(e);
   }
 }
+/* Split loads: other trucks on the same job share this pull sheet; a line counts once the trucks together have it. */
+function psMine(id) { return PS.checks[id] ? PS.checks[id].n : 0; }
+function psOtherN(id) { return ((PS.others || {})[id] || []).reduce((a, x) => a + x.n, 0); }
+function psTot(id) { return psMine(id) + psOtherN(id); }
+let PS_FILTER = 'all';
 function psProg() {
   const items = PS.sheet ? PS.sheet.cats.flatMap((c) => c.items) : [];
-  const done = items.filter((it) => PS.checks[it.id] && PS.checks[it.id].n >= it.qty).length;
-  const short = items.filter((it) => PS.checks[it.id] && PS.checks[it.id].n > 0 && PS.checks[it.id].n < it.qty).length;
-  const extra = items.filter((it) => PS.checks[it.id] && PS.checks[it.id].n > it.qty).length;
-  return { total: items.length, done, short, extra };
+  const done = items.filter((it) => psTot(it.id) >= it.qty).length;
+  const short = items.filter((it) => psTot(it.id) > 0 && psTot(it.id) < it.qty).length;
+  const extra = items.filter((it) => psTot(it.id) > it.qty).length;
+  const mine = items.filter((it) => psMine(it.id) > 0).length;
+  return { total: items.length, done, short, extra, mine };
 }
 function psItemHtml(it) {
-  const c = PS.checks[it.id], n = c ? c.n : 0, full = n >= it.qty, part = n > 0 && !full, extra = n > it.qty ? n - it.qty : 0;
+  const c = PS.checks[it.id], mine = psMine(it.id), tot = psTot(it.id), oth = (PS.others || {})[it.id] || [];
+  const full = tot >= it.qty, part = tot > 0 && !full, extra = tot > it.qty ? tot - it.qty : 0;
+  const split = PS.split && PS.split.length;
   const wait = psQueued(PS.key, it.id);
-  const extraTxt = extra ? `<span class="psextra">+${extra} extra · ${c.leave ? 'leaving on site as spares' : 'coming back on the truck'}</span>` : '';
+  const leave = (c && c.leave) || false;
+  const extraTxt = extra ? `<span class="psextra">+${extra} extra · ${leave ? 'leaving on site as spares' : 'coming back on the truck'}</span>` : '';
+  const mineTxt = c ? `<span class="psby">${wait ? icon('clock') + ' Waiting for signal · ' : icon('check') + ' '}${split ? esc(PS.truck) + ': ' + mine + ' · ' : (part ? 'Short: ' + tot + ' of ' + it.qty + ' · ' : '')}${esc(c.by)}${c.at && c.at !== 'waiting' ? ' · ' + esc(c.at) : ''}</span>` : '';
+  const othTxt = oth.map((x) => `<span class="psoth">${icon('truck')} ${esc(x.truck)}: ${x.n}${x.by ? ' · ' + esc(x.by) : ''}</span>`).join('');
+  const shortTxt = split && part ? `<span class="psby short">Short: ${tot} of ${it.qty} on the trucks</span>` : '';
   return `<div class="psitem${full ? ' on' : ''}${part ? ' part' : ''}${extra ? ' extra' : ''}${it.sub ? ' sub' : ''}" data-psid="${esc(it.id)}">
     <button class="psmain" data-act="pscheck" data-id="${esc(it.id)}" aria-pressed="${full}">
       <span class="psbox">${full ? icon('check') : part ? '–' : ''}</span>
-      <span class="psqty">${n && n !== it.qty ? `${n}<small>/${it.qty}</small>` : it.qty}</span>
+      <span class="psqty">${tot && tot !== it.qty ? `${tot}<small>/${it.qty}</small>` : it.qty}</span>
       <span class="pstxt"><b>${esc(it.name)}</b>${it.attrs ? `<small>${esc(it.attrs)}</small>` : ''}${it.notes ? `<em>${esc(it.notes)}</em>` : ''}
-        ${c ? `<span class="psby">${wait ? icon('clock') + ' Waiting for signal · ' : full ? icon('check') + ' ' : 'Short: ' + n + ' of ' + it.qty + ' · '}${esc(c.by)}${c.at && c.at !== 'waiting' ? ' · ' + esc(c.at) : ''}</span>` : ''}${extraTxt}</span>
+        ${mineTxt}${othTxt}${shortTxt}${extraTxt}</span>
     </button>
     <button class="psshort" data-act="psshort" data-id="${esc(it.id)}" aria-label="Enter a count for ${esc(it.name)}">Count</button></div>`;
+}
+function psFilterHtml() {
+  const pr = psProg();
+  const fl = [['all', `All ${pr.total}`], ['need', `Still needed ${pr.total - pr.done}`]].concat(PS.split && PS.split.length ? [['mine', `On ${PS.truck} ${pr.mine}`]] : []);
+  return `<div class="psfilter">${fl.map(([k, l]) => `<button class="${PS_FILTER === k ? 'on' : ''}" data-act="psfilter" data-f="${k}">${esc(l)}</button>`).join('')}</div>`;
+}
+function psShown(it) {
+  if (PS_FILTER === 'need') return psTot(it.id) < it.qty;
+  if (PS_FILTER === 'mine') return psMine(it.id) > 0;
+  return true;
 }
 function psHeadHtml() {
   const p = psProg();
   const pct = p.total ? Math.round((p.done / p.total) * 100) : 0;
   const ready = p.total && p.done === p.total;
   return `<div class="psprog${ready ? ' ready' : ''}"><div class="psbar"><i style="width:${pct}%"></i></div>
-    <div class="psnums"><b>Loaded ${p.done}/${p.total}</b> ${p.total === 1 ? 'line' : 'lines'}${p.short ? ` · <span class="psshortn">${p.short} short</span>` : ''}${p.extra ? ` · <span class="psextran">${p.extra} with extras</span>` : ''}${ready ? ' · all on the truck' : ''}</div></div>`;
+    <div class="psnums"><b>Loaded ${p.done}/${p.total}</b> ${p.total === 1 ? 'line' : 'lines'}${p.short ? ` · <span class="psshortn">${p.short} short</span>` : ''}${p.extra ? ` · <span class="psextran">${p.extra} with extras</span>` : ''}${PS.split && PS.split.length ? ` · ${p.mine} on ${esc(PS.truck)}` : ''}${ready ? ' · all on the truck' : ''}</div></div>`;
 }
 function renderPullSheet() {
   if (!PS) return;
@@ -6003,11 +6036,18 @@ function renderPullSheet() {
     h += `<div class="card pshead" id="psHead">${psHeadHtml()}<div class="pssrc">From Goodshuffle${PS.sheet.sales ? ' · sales lead ' + esc(PS.sheet.sales) : ''}${PS.by ? ' · added by ' + esc(PS.by) + (PS.at ? ' ' + esc(PS.at) : '') : ''}</div>
       ${PS.sheet.delivery ? `<div class="pssrc">${esc(PS.sheet.delivery)}</div>` : ''}</div>
       <div class="pspending" id="psPending" hidden></div>
+      ${PS.split && PS.split.length ? `<div class="pssplit">${icon('truck')}<span><b>Split load with ${PS.split.map(esc).join(', ')}.</b> Count only what goes on ${esc(PS.truck)}. A line is done when the trucks together have it all.</span></div>` : ''}
       <p class="muted pshint">Tap a line when all of it is on the truck. Tap <b>Count</b> if some are missing or you’re taking extras.</p>`;
+    h += psFilterHtml();
+    let shownAny = false;
     PS.sheet.cats.forEach((c) => {
-      const done = c.items.filter((it) => PS.checks[it.id] && PS.checks[it.id].n >= it.qty).length;
-      h += `<div class="pscat"><span>${esc(c.name)}</span><small>${done}/${c.items.length}</small></div><div class="card pslist">${c.items.map(psItemHtml).join('')}</div>`;
+      const list = c.items.filter(psShown);
+      if (!list.length) return;
+      shownAny = true;
+      const done = c.items.filter((it) => psTot(it.id) >= it.qty).length;
+      h += `<div class="pscat"><span>${esc(c.name)}</span><small>${done}/${c.items.length}</small></div><div class="card pslist">${list.map(psItemHtml).join('')}</div>`;
     });
+    if (!shownAny) h += `<div class="card center"><p class="muted">${PS_FILTER === 'need' ? 'Nothing left: every line is on the trucks.' : 'Nothing counted on this truck yet.'}</p></div>`;
     if (f && f.j.lc) h += `<div class="card"><div class="lcrow" data-lc="${esc(PS.key)}"><div class="lch">${icon('box')}Load check${PS.weekend ? ' · weekend: Loaded is enough' : ''}</div><div class="lcbtns">${lcRowInner(f.j)}</div></div></div>`;
     if (psCanEdit()) h += `<button class="linkbtn" data-act="psadd" data-key="${esc(PS.key)}">Replace with an updated pull sheet</button>`;
   }
@@ -6020,7 +6060,8 @@ function psDrawItem(id) {
   const it = PS.sheet.cats.flatMap((c) => c.items).find((x) => x.id === id);
   if (row && it) row.outerHTML = psItemHtml(it);
   const head = $('#psHead .psprog'); if (head) head.outerHTML = psHeadHtml();
-  document.querySelectorAll('.pscat').forEach((el, i) => { const c = PS.sheet.cats[i]; if (c) el.querySelector('small').textContent = c.items.filter((x) => PS.checks[x.id] && PS.checks[x.id].n >= x.qty).length + '/' + c.items.length; });
+  const fb = document.querySelector('.psfilter'); if (fb) fb.outerHTML = psFilterHtml();
+  document.querySelectorAll('.pscat').forEach((el) => { const c = PS.sheet.cats.find((x) => x.name === el.firstElementChild.textContent); if (c) el.querySelector('small').textContent = c.items.filter((x) => psTot(x.id) >= x.qty).length + '/' + c.items.length; });
   psPendingLine();
 }
 /** Item tap: full count on, or off. Shows at once; saved in the background or queued without signal. */
@@ -6031,7 +6072,7 @@ async function psSet(id, n, leave) {
   if (PS.lc && PS.lc.verified && psRank() < 3) { toast('This job is already verified. Ask a manager to change it.', true); return; }
   const before = PS.checks[id] ? Object.assign({}, PS.checks[id]) : null;
   const n2 = new Date(), at = fmt12(`${pad(n2.getHours())}:${pad(n2.getMinutes())}`);
-  leave = !!leave && n > ((PS.sheet.cats.flatMap((c) => c.items).find((x) => x.id === id) || {}).qty || 0);
+  leave = !!leave && n > 0 && n + psOtherN(id) > ((PS.sheet.cats.flatMap((c) => c.items).find((x) => x.id === id) || {}).qty || 0);
   if (n) PS.checks[id] = { n, by: who, at, leave }; else delete PS.checks[id];
   try { if (navigator.vibrate) navigator.vibrate(12); } catch (e) {}
   const q = psQ(); q.push({ t: 'item', key: PS.key, id, n, leave, at, by: who, off: isOffline() }); psQSave(q);
@@ -6047,7 +6088,7 @@ async function psSet(id, n, leave) {
 function psSyncBadge() {
   const f = lcFind(PS.key);
   if (!f) return;
-  f.j.ps = psProg();
+  f.j.ps = Object.assign({}, f.j.ps || {}, psProg());
   lcRedraw(f);
 }
 async function psAllDone() {
@@ -6078,11 +6119,12 @@ function psShort(id) {
   const it = PS.sheet.cats.flatMap((c) => c.items).find((x) => x.id === id);
   if (!it) return;
   const cur = PS.checks[id] || null;
-  let val = cur ? cur.n : it.qty, leave = cur ? !!cur.leave : false;
+  const oth = (PS.others || {})[id] || [], othN = psOtherN(id);
+  let val = cur ? cur.n : Math.max(0, it.qty - othN), leave = cur ? !!cur.leave : false;
   const max = it.qty * 2 + 50;
   const wrap = document.createElement('div');
   wrap.className = 'sheetwrap';
-  wrap.innerHTML = `<div class="sheet" role="dialog" aria-modal="true" aria-label="How many are loaded"><div class="grp"><div class="msg"><b>How many ${esc(it.name)}?</b><span>The pull sheet says ${it.qty}. Enter how many are on the truck, extras included.</span>
+  wrap.innerHTML = `<div class="sheet" role="dialog" aria-modal="true" aria-label="How many are loaded"><div class="grp"><div class="msg"><b>How many ${esc(it.name)}?</b><span>The pull sheet says ${it.qty}.${oth.length ? ' ' + oth.map((x) => esc(x.truck) + ' has ' + x.n).join(', ') + '.' : ''} Enter how many are on ${oth.length ? esc(PS.truck) : 'the truck'}, extras included.</span>
       <div class="psstep"><button type="button" data-d="-1" aria-label="One less">−</button><input type="number" inputmode="numeric" min="0" max="${max}" class="psnum" value="${val}"><button type="button" data-d="1" aria-label="One more">+</button></div>
       <div class="psstate"></div>
       <div class="psleave" hidden><button type="button" data-lv="0">Extras come back on the truck</button><button type="button" data-lv="1">Leave extras on site as spares</button></div></div>
@@ -6091,9 +6133,10 @@ function psShort(id) {
   const draw = () => {
     val = Math.max(0, Math.min(max, Math.round(Number(inp.value) || 0)));
     const st = wrap.querySelector('.psstate'), lv = wrap.querySelector('.psleave');
-    st.className = 'psstate' + (val < it.qty ? ' short' : val > it.qty ? ' extra' : ' ok');
-    st.textContent = val === 0 ? 'None loaded (clears the line)' : val < it.qty ? `${it.qty - val} short` : val > it.qty ? `${val - it.qty} extra (spares)` : 'Exactly what the pull sheet says';
-    lv.hidden = !(val > it.qty);
+    const t = val + othN;
+    st.className = 'psstate' + (t < it.qty ? ' short' : t > it.qty ? ' extra' : ' ok');
+    st.textContent = (othN ? `All trucks: ${t} of ${it.qty} · ` : '') + (val === 0 && !othN ? 'None loaded (clears the line)' : t < it.qty ? `${it.qty - t} short` : t > it.qty ? `${t - it.qty} extra (spares)` : 'Exactly what the pull sheet says');
+    lv.hidden = !(t > it.qty && val > 0);
     lv.querySelectorAll('[data-lv]').forEach((b) => b.classList.toggle('on', (b.dataset.lv === '1') === leave));
   };
   const done = (ok) => {
@@ -6198,8 +6241,9 @@ function psJobBtn(j) {
   if (!j.ps) return psCanEdit() ? `<button class="psjob none" data-act="psopen" data-key="${esc(j.key)}">${icon('doc')}<span><b>Pull sheet</b><small>None yet · tap to add</small></span>${icon('chevR', 'chev')}</button>` : '';
   const pct = j.ps.total ? Math.round((j.ps.done / j.ps.total) * 100) : 0;
   const ready = j.ps.total && j.ps.done === j.ps.total;
+  const split = j.ps.split && j.ps.split.length ? `<small>Split with ${j.ps.split.map(esc).join(', ')} · ${j.ps.mine || 0} lines on this truck</small>` : '';
   return `<button class="psjob${ready ? ' ready' : ''}" data-act="psopen" data-key="${esc(j.key)}">${icon(ready ? 'check' : 'doc')}<span><b>Pull sheet · ${j.ps.done}/${j.ps.total} lines</b>
-    <i class="psmini"><i style="width:${pct}%"></i></i>${j.ps.short ? `<small class="psshortn">${j.ps.short} short</small>` : ''}</span>${icon('chevR', 'chev')}</button>`;
+    <i class="psmini"><i style="width:${pct}%"></i></i>${split}${j.ps.short ? `<small class="psshortn">${j.ps.short} short</small>` : ''}</span>${icon('chevR', 'chev')}</button>`;
 }
 
 /* ---------- End-of-day checkout (unloading sign-off), and the manager lists for checkouts and damage review ---------- */
@@ -7557,7 +7601,14 @@ const ACTIONS = {
   runback: () => { openRunback(); },
   psopen: (el) => { openPullSheet(el.dataset.key); },
   psadd: (el) => { psPick(el.dataset.key || ''); },
-  pscheck: (el) => { const id = el.dataset.id; const it = PS && PS.sheet && PS.sheet.cats.flatMap((c) => c.items).find((x) => x.id === id); if (!it) return; const c = PS.checks[id]; psSet(id, c && c.n >= it.qty ? 0 : it.qty); },
+  pscheck: (el) => {
+    const id = el.dataset.id; const it = PS && PS.sheet && PS.sheet.cats.flatMap((c) => c.items).find((x) => x.id === id); if (!it) return;
+    if (psMine(id) > 0) { psSet(id, 0); return; }
+    const left = it.qty - psOtherN(id); // split loads: this truck takes what's still needed
+    if (left <= 0) { toast(`All ${it.qty} are already on ${((PS.others || {})[id] || []).map((x) => x.truck).join(', ')}. Tap Count to add extras.`); return; }
+    psSet(id, left);
+  },
+  psfilter: (el) => { PS_FILTER = el.dataset.f; renderPullSheet(); },
   psshort: (el) => { psShort(el.dataset.id); },
   pssave: (el) => { psSave(Number(el.dataset.i), el); },
   pssaveall: () => { psSaveAll(); },
