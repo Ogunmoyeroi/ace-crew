@@ -11,7 +11,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="../favicon-32.png" sizes="32x32">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
-<script>window.ACE_API = "https://script.google.com/macros/s/AKfycbyntfH-As7scfhvSp8JK3xskHSYJKeLmz3hUjyozvto7i8meIHAe_G4b-aiDARuTnEC/exec"; window.ACE_WEB = {"build":"36e750aaff","push":false,"channel":"next"};</script>
+<script>window.ACE_API = "https://script.google.com/macros/s/AKfycbyntfH-As7scfhvSp8JK3xskHSYJKeLmz3hUjyozvto7i8meIHAe_G4b-aiDARuTnEC/exec"; window.ACE_WEB = {"build":"104b655304","push":false,"channel":"next"};</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -5857,7 +5857,7 @@ function psParse(pages) {
       const attrs = text.length && !/^(Description|Internal Notes)/i.test(text[0]) ? text[0].replace(/\s+/g, ' ').replace(/ (Shape|Color|Length|Width|Type|Material|Size|Color Family):/g, ' · $1:').trim() : '';
       const ni = text.findIndex((t) => /^Internal Notes:/i.test(t));
       const notes = ni === -1 ? '' : text.slice(ni).join(' ').replace(/^Internal Notes:\s*/i, '').replace(/\s+/g, ' ').trim()
-        .split(/(?<=[.!?])\s+/).filter((t) => !/\$\s?\d/.test(t)).join(' ').slice(0, 240).replace(/\s+\S*$/, (m) => (m.length < 20 ? '…' : m));
+        .replace(/([.!?])\s+/g, '$1\n').split('\n').filter((t) => !/\$\s?\d/.test(t)).join(' ').slice(0, 240).replace(/\s+\S*$/, (m) => (m.length < 20 ? '…' : m));
       let id = nm.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60) || 'item';
       ids[id] = (ids[id] || 0) + 1;
       if (ids[id] > 1) id += '-' + ids[id];
