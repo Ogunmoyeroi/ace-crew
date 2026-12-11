@@ -11,7 +11,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="../favicon-32.png" sizes="32x32">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
-<script>window.ACE_API = "https://script.google.com/macros/s/AKfycbyntfH-As7scfhvSp8JK3xskHSYJKeLmz3hUjyozvto7i8meIHAe_G4b-aiDARuTnEC/exec"; window.ACE_WEB = {"build":"30de112e80","push":false,"channel":"next"};</script>
+<script>window.ACE_API = "https://script.google.com/macros/s/AKfycbyntfH-As7scfhvSp8JK3xskHSYJKeLmz3hUjyozvto7i8meIHAe_G4b-aiDARuTnEC/exec"; window.ACE_WEB = {"build":"2e980b802b","push":false,"channel":"next"};</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -353,6 +353,7 @@
   .pssplit .ic { width: 18px; height: 18px; flex: none; margin-top: 1px; }
   .pstag { display: inline-block; margin-top: 6px; padding: 3px 10px; border-radius: 8px; background: #1f3864; color: #fff; font-size: 13px; font-weight: 700; }
   .psitem.ro .psmain { cursor: default; }
+  .psrepl { display: block; width: auto; margin: -2px 0 8px auto; padding: 4px 2px; font-size: 13px; text-align: right; }
   .psfilter { display: flex; gap: 8px; flex-wrap: wrap; margin: 0 0 6px; }
   .psfilter button { min-height: 38px; padding: 0 14px; border: 1px solid var(--line); border-radius: 999px; background: var(--card); color: var(--ink2); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
   .psfilter button.on { background: var(--ink); color: var(--bg); border-color: var(--ink); }
@@ -6088,6 +6089,8 @@ function renderPullSheet() {
   const f = lcFind(PS.key);
   let h = `<div class="ltitle"><h1>${esc(PS.job || 'Pull sheet')}</h1>${psPU() ? '<div class="pstag">Pickup check</div>' : ''}<div class="lsub">${esc(PS.truck || '')}${PS.contract ? ' · #' + esc(PS.contract) : ''}</div></div>`;
   if (PS.readOnly) {
+    if (PS.file) h += `<button class="psjob" data-act="psview" data-file="${esc(PS.file)}" data-t="Pull sheet">${icon('doc')}<span><b>Open the PDF</b><small>The pull sheet from Goodshuffle</small></span>${icon('chevR', 'chev')}</button>`;
+    else if (psCanEdit()) h += `<p class="muted pshint">This pull sheet was added before PDFs were saved. Replace it once to let crews open the PDF.</p>`;
     h += `<div class="card pshead"><div class="psnums"><b>Pull sheet</b> · ${psCount(PS.sheet)} lines · read only</div><div class="pssrc">Items are checked off at pickup now, so everything that goes out comes back.${PS.sheet.sales ? ' Sales lead ' + esc(PS.sheet.sales) + '.' : ''}</div>${PS.sheet.delivery ? `<div class="pssrc">${esc(PS.sheet.delivery)}</div>` : ''}</div>`;
     PS.sheet.cats.forEach((c) => {
       h += `<div class="pscat"><span>${esc(c.name)}</span><small>${c.items.length}</small></div><div class="card pslist">${c.items.map((it) => `<div class="psitem ro${it.sub ? ' sub' : ''}"><div class="psmain"><span class="psqty">${it.qty}</span><span class="pstxt"><b>${esc(it.name)}</b>${it.attrs ? `<small>${esc(it.attrs)}</small>` : ''}${it.notes ? `<em>${esc(it.notes)}</em>` : ''}</span></div></div>`).join('')}</div>`;
@@ -6103,6 +6106,7 @@ function renderPullSheet() {
   } else {
     h += `<div class="card pshead" id="psHead">${psHeadHtml()}<div class="pssrc">From Goodshuffle${PS.sheet.sales ? ' · sales lead ' + esc(PS.sheet.sales) : ''}${PS.by ? ' · added by ' + esc(PS.by) + (PS.at ? ' ' + esc(PS.at) : '') : ''}</div>
       ${PS.sheet.delivery ? `<div class="pssrc">${esc(PS.sheet.delivery)}</div>` : ''}</div>
+      ${PS.file ? `<button class="psjob" data-act="psview" data-file="${esc(PS.file)}" data-t="Pull sheet">${icon('doc')}<span><b>Open the PDF</b><small>The pull sheet from Goodshuffle</small></span>${icon('chevR', 'chev')}</button>` : ''}
       <div class="pspending" id="psPending" hidden></div>
       ${PS.split && PS.split.length ? `<div class="pssplit">${icon('truck')}<span><b>Split load with ${PS.split.map(esc).join(', ')}.</b> Count only what goes on ${esc(PS.truck)}. A line is done when the trucks together have it all.</span></div>` : ''}
       <p class="muted pshint">${psPU() ? 'Pickup check: tap a line when all of it is back on the truck. Tap <b>Count</b> if some aren’t coming back.' : 'Tap a line when all of it is on the truck. Tap <b>Count</b> if some are missing or you’re taking extras.'}</p>`;
@@ -6264,7 +6268,7 @@ async function psRead(files, forKey) {
     try {
       const sheet = psParse(await pdfText(f));
       sheet.file = f.name;
-      PS_ADD.files.push(psCount(sheet) ? { name: f.name, sheet } : { name: f.name, err: 'No items found. Is this a Goodshuffle pull sheet?' });
+      PS_ADD.files.push(psCount(sheet) ? { name: f.name, sheet, file: f } : { name: f.name, err: 'No items found. Is this a Goodshuffle pull sheet?' });
     } catch (e) {
       PS_ADD.files.push({ name: f.name, err: (e && e.message) === 'offline' ? 'Couldn’t load the PDF reader. Check signal and try again.' : 'Couldn’t read this PDF.' });
     }
@@ -6305,7 +6309,10 @@ async function psSave(i, el) {
   if (el && el.dataset.warn && !(await ask('Save it anyway?', `This pull sheet is for #${f.sheet.contract}, not the job you opened. It will be saved for #${f.sheet.contract}.`, 'Save anyway'))) return;
   if (el) el.disabled = true;
   try {
-    const r = await callT('savePullSheet', 30000, PIN, f.sheet, typeof MGR_PIN === 'string' ? MGR_PIN : '', SIGNED || ME || '');
+    // The PDF itself goes along too, so crews can open the real pull sheet like a site map.
+    const send = Object.assign({}, f.sheet);
+    if (f.file && f.file.size <= 20 * 1024 * 1024) { try { send.b64 = await psFileB64(f.file); } catch (e) { /* the list still saves */ } }
+    const r = await callT('savePullSheet', 120000, PIN, send, typeof MGR_PIN === 'string' ? MGR_PIN : '', SIGNED || ME || '');
     if (!r.ok) { if (el) el.disabled = false; toast(r.message, true); return false; }
     f.saved = r.message;
     renderPsAdd();
@@ -6331,7 +6338,10 @@ function psJobBtn(j) {
   if (psWay() === 'pickup') {
     if (pu) return j.psp ? psProgBtn(j, j.psp, 'Pickup check', 'back') : '';
     if (!j.ps) return psCanEdit() ? `<button class="psjob none" data-act="psopen" data-key="${esc(j.key)}">${icon('doc')}<span><b>Pull sheet</b><small>None yet · tap to add</small></span>${icon('chevR', 'chev')}</button>` : '';
-    return `<button class="psjob" data-act="psopen" data-key="${esc(j.key)}">${icon('doc')}<span><b>Pull sheet · ${j.ps.total} lines</b><small>Tap to read. Items are checked at pickup.</small></span>${icon('chevR', 'chev')}</button>`;
+    const view = j.ps.file
+      ? `<button class="psjob" data-act="psview" data-file="${esc(j.ps.file)}" data-t="${esc('Pull sheet · ' + (j.jobName || '#' + j.contract))}">${icon('doc')}<span><b>Pull sheet</b><small>Tap to open the PDF</small></span>${icon('chevR', 'chev')}</button>`
+      : `<button class="psjob" data-act="psopen" data-key="${esc(j.key)}">${icon('doc')}<span><b>Pull sheet · ${j.ps.total} lines</b><small>Tap to read. Items are checked at pickup.</small></span>${icon('chevR', 'chev')}</button>`;
+    return view + (psCanEdit() ? `<button class="linkbtn psrepl" data-act="psadd" data-key="${esc(j.key)}">Replace pull sheet</button>` : '');
   }
   if (pu) return '';
   if (!j.ps) return psCanEdit() ? `<button class="psjob none" data-act="psopen" data-key="${esc(j.key)}">${icon('doc')}<span><b>Pull sheet</b><small>None yet · tap to add</small></span>${icon('chevR', 'chev')}</button>` : '';
@@ -6343,6 +6353,18 @@ function psProgBtn(j, p, label, word) {
   const split = p.split && p.split.length ? `<small>Split with ${p.split.map(esc).join(', ')} · ${p.mine || 0} lines on this truck</small>` : '';
   return `<button class="psjob${ready ? ' ready' : ''}" data-act="psopen" data-key="${esc(j.key)}">${icon(ready ? 'check' : 'doc')}<span><b>${label} · ${p.done}/${p.total} ${word === 'back' ? 'lines back' : 'lines'}${p.external ? ' · ' + p.external + ' external' : ''}</b>
     <i class="psmini"><i style="width:${pct}%"></i></i>${split}${p.short ? `<small class="psshortn">${p.short} short</small>` : ''}</span>${icon('chevR', 'chev')}</button>`;
+}
+
+function psFileB64(f) {
+  return new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(',')[1] || ''); r.onerror = () => rej(r.error); r.readAsDataURL(f); });
+}
+/** Opens the uploaded pull sheet PDF full screen, the same way site maps open (Drive's viewer zooms on phones). */
+function psViewPdf(fileId, title) {
+  const el = mvShell(title || 'Pull sheet');
+  // Plain quotes on purpose: Google's page server strips anything after two slashes inside template strings.
+  const base = 'https:' + '//drive.google.com/file/d/' + encodeURIComponent(fileId);
+  el.querySelector('.mvopen').innerHTML = '<a href="' + esc(base + '/view') + '" target="_blank" rel="noopener">Drive</a>';
+  el.querySelector('.phvimg').innerHTML = '<iframe class="mvframe smframe" src="' + esc(base + '/preview') + '" allow="fullscreen" allowfullscreen title="Pull sheet"></iframe>';
 }
 
 /* ---------- End-of-day checkout (unloading sign-off), and the manager lists for checkouts and damage review ---------- */
@@ -7709,6 +7731,7 @@ const ACTIONS = {
     if (left <= 0) { toast(`All ${psQty(it)} are already on ${((PS.others || {})[id] || []).map((x) => x.truck).join(', ')}. Tap Count to add extras.`); return; }
     psSet(id, left);
   },
+  psview: (el) => { psViewPdf(el.dataset.file, el.dataset.t); },
   psfilter: (el) => { PS_FILTER = el.dataset.f; renderPullSheet(); },
   lclocked: (el) => { const f = lcFind(el.dataset.key); const left = f && f.j.ps ? f.j.ps.total - (f.j.ps.addressed || 0) : 0; toast(`Finish the pull sheet first: ${left} ${left === 1 ? 'line needs' : 'lines need'} loading, a short reason, or external delivery.`, true); if (VIEW !== 'pullsheet') openPullSheet(el.dataset.key); },
   psshort: (el) => { psShort(el.dataset.id); },
