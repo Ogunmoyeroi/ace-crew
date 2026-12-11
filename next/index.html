@@ -11,7 +11,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="../favicon-32.png" sizes="32x32">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
-<script>window.ACE_API = "https://script.google.com/macros/s/AKfycbyntfH-As7scfhvSp8JK3xskHSYJKeLmz3hUjyozvto7i8meIHAe_G4b-aiDARuTnEC/exec"; window.ACE_WEB = {"build":"372b8ecebb","push":false,"channel":"next"};</script>
+<script>window.ACE_API = "https://script.google.com/macros/s/AKfycbyntfH-As7scfhvSp8JK3xskHSYJKeLmz3hUjyozvto7i8meIHAe_G4b-aiDARuTnEC/exec"; window.ACE_WEB = {"build":"abe14ad299","push":false,"channel":"next"};</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -120,6 +120,7 @@
   .seg button { flex: 1; border: 0; background: none; height: 32px; font-size: 14px; border-radius: 8px; color: var(--ink); font-weight: 500;
     transition: background .2s var(--ease), box-shadow .2s var(--ease); }
   .seg button.on { background: var(--seg-on); font-weight: 600; box-shadow: 0 1px 3px rgba(0,0,0,0.14); }
+  .seg.roles { flex-wrap: wrap; gap: 2px; } .seg.roles button { flex: 1 1 30%; min-height: 36px; }
 
   .trucks { display: flex; gap: 8px; overflow-x: auto; padding-top: 10px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
   .trucks::-webkit-scrollbar { display: none; }
@@ -1843,7 +1844,7 @@
 </nav>
 
 <script>
-const MGR_HASH = 'kJnnr6gBNiwL';
+const MGR_HASH = 'WfCtHo6PnuAE';
 const OPT = {
   work: ['Drop-off', 'Setup', 'Teardown', 'Pickup'],
   crewSize: ['1', '2', '3', '4', '5', '6+'],
@@ -2258,17 +2259,22 @@ function renewKeep() {
     if (r && r.ok && r.token && PIN === was && typeof myNewToken === 'function') myNewToken(r);
   }).catch(() => {});
 }
-const RANK = { Crew: 1, Lead: 2, Supervisor: 2.5, Manager: 3, Owner: 4 };
+const RANK = { Crew: 1, Lead: 2, Supervisor: 2.5, 'Sales Lead': 2.6, 'Sales Manager': 2.8, Manager: 3, Owner: 4 };
+/** Office positions sign in with an email code: sales, managers and owners. */
+function isOfficeRole(r) { return (RANK[r] || 0) >= 3 || r === 'Sales Lead' || r === 'Sales Manager'; }
 /* What this person may open (from the server; the Owner sets it in App settings > Positions and access). Until it
    arrives, a best guess from the position so screens don't flash in and out. The server checks every call anyway. */
 let ACCESS = null;
 try { ACCESS = JSON.parse(localStorage.getItem('aceAccess') || 'null'); } catch (e) { ACCESS = null; }
-const ACCESS_GUESS = { ops: 2.5, review: 2.5, fixown: 2, fixall: 3, checkout: 2.5, damage: 3, runbacks: 3, rblist: 2.5, rblog: 2.5, media: 2.5, profiles: 2.5, crewmgr: 3, starttimes: 3, sitemaps: 2.5, siteundo: 4, participation: 3, decorprep: 9, tasks: 2.5, scores: 2.5, scoreadj: 3, upload: 3, sales: 4, refunds: 3, assistant: 4, settings: 4, accounts: 4 };
+const ACCESS_GUESS = { pullsheets: 3, ops: 2.5, review: 2.5, fixown: 2, fixall: 3, checkout: 2.5, damage: 3, runbacks: 3, rblist: 2.5, rblog: 2.5, media: 2.5, profiles: 2.5, crewmgr: 3, starttimes: 3, sitemaps: 2.5, siteundo: 4, participation: 3, decorprep: 9, tasks: 2.5, scores: 2.5, scoreadj: 3, upload: 3, sales: 4, refunds: 3, assistant: 4, settings: 4, accounts: 4 };
 function can(id) {
   if (ACCESS && ACCESS.role === ROLE && typeof ACCESS[id] === 'boolean') return ACCESS[id];
   if (!ROLE && MGR_PIN) return id !== 'sales' && id !== 'settings' && id !== 'accounts' ? true : NAV_OWNER; // shared manager / owner PIN
+  if (SALES_GUESS[ROLE]) return SALES_GUESS[ROLE].indexOf(id) !== -1; // sales positions aren't a step on the crew ladder
   return roleRank() >= (ACCESS_GUESS[id] || 9);
 }
+const SALES_GUESS = { 'Sales Lead': ['rblog', 'rblist', 'refunds', 'damage', 'sales', 'sitemaps', 'media', 'pullsheets'],
+  'Sales Manager': ['rblog', 'rblist', 'refunds', 'damage', 'sales', 'sitemaps', 'media', 'pullsheets', 'runbacks'] };
 async function loadAccess() {
   if (!MGR_PIN) { ACCESS = null; return; }
   try {
@@ -5982,7 +5988,7 @@ let PS = null; // { key, job, contract, truck, sheet, checks, lc, weekend, by, a
 // Only managers and owners add or replace pull sheets; crew and leads just check items off.
 // A signed-in lead's manager token doesn't make them a manager here: go by their account's position.
 const psRank = () => (SIGNED ? roleRank() : (typeof MGR_PIN === 'string' && MGR_PIN ? 3 : 0));
-const psCanEdit = () => psRank() >= 3;
+const psCanEdit = () => (SIGNED ? can('pullsheets') : psRank() >= 3);
 async function openPullSheet(key, quiet) {
   const found = lcFind(key);
   if (!PS || PS.key !== key) PS_FILTER = 'all';
