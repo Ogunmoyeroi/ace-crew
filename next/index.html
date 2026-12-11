@@ -11,7 +11,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="../favicon-32.png" sizes="32x32">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
-<script>window.ACE_API = "https://script.google.com/macros/s/AKfycbyntfH-As7scfhvSp8JK3xskHSYJKeLmz3hUjyozvto7i8meIHAe_G4b-aiDARuTnEC/exec"; window.ACE_WEB = {"build":"f2ffb0f7c8","push":false,"channel":"next"};</script>
+<script>window.ACE_API = "https://script.google.com/macros/s/AKfycbyntfH-As7scfhvSp8JK3xskHSYJKeLmz3hUjyozvto7i8meIHAe_G4b-aiDARuTnEC/exec"; window.ACE_WEB = {"build":"b437ef9ce8","push":false,"channel":"next"};</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1859,7 +1859,7 @@
 </nav>
 
 <script>
-const MGR_HASH = 'XIRVMIMOu7Vw';
+const MGR_HASH = 'RK4dmn7UV1je';
 const OPT = {
   work: ['Drop-off', 'Setup', 'Teardown', 'Pickup'],
   crewSize: ['1', '2', '3', '4', '5', '6+'],
@@ -4276,9 +4276,14 @@ function reportBtn(j, st, done) {
   const shared = !!(j.shareKey || (j.sharedWith && j.sharedWith.length));
   if (st === 'Pending') return `<button class="big small" data-act="job" data-key="${esc(key)}">Fill out report</button>`;
   // A shared report opens with what's already in it (lead or above), so nobody wipes out the other team's answers.
-  if (shared) return MGR_PIN && roleRank() >= 2 ? `<button class="big small tint" data-act="shedit" data-key="${esc(key)}">Update report</button>`
+  if (shared) return MGR_PIN && roleRank() >= 2 ? `<button class="big small tint" data-act="shedit" data-key="${esc(key)}">Update report</button>${roleRank() >= 3 ? addBtn(key, j) : ''}`
     : `<p class="muted" style="margin:4px 0 0;font-size:13px">Report sent. A lead from either team can update it.</p>`;
+  // Managers update the sent report itself (opens with what's in it) and can add photos or notes without touching the rest.
+  if (MGR_PIN && roleRank() >= 3) return `<button class="big small tint" data-act="shedit" data-key="${esc(key)}">Update report</button>${addBtn(key, j)}`;
   return `<button class="big small tint" data-act="job" data-key="${esc(key)}">Update report</button>`;
+}
+function addBtn(key, j) {
+  return `<button class="big small gray" data-act="repadd" data-key="${esc(key)}" data-kind="${esc(j.delPu || '')}" data-t="${esc(j.jobName || '')}" style="margin-top:6px">${icon('camera')}Add photos or notes</button>`;
 }
 
 /* ---------- Manager dashboard ---------- */
@@ -7701,7 +7706,7 @@ const ACTIONS = {
   mgrrefresh: (el) => { loadManager(false, true); },
   fix: (el) => { loadFix(dayKeyFor(0)); },
   fixedit: (el) => { openEdit(el.dataset.key); },
-  repadd: (el) => { repAddSheet(el.dataset.key, el.dataset.kind, el.dataset.t); },
+  repadd: async (el) => { try { await ensureMgr(); repAddSheet(el.dataset.key, el.dataset.kind, el.dataset.t); } catch (e) { handleErr(e); } },
   shedit: (el) => { const c = el.closest('.veh'); RETURN_TO = c ? c.dataset.name : null; openEdit(el.dataset.key, 'jobs'); },
   mgrnotdone: () => { renderNotDone(); },
   ndedit: (el) => { openEdit(el.dataset.key, 'dash'); },
