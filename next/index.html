@@ -11,7 +11,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="../favicon-32.png" sizes="32x32">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
-<script>window.ACE_API = "https://script.google.com/macros/s/AKfycbyntfH-As7scfhvSp8JK3xskHSYJKeLmz3hUjyozvto7i8meIHAe_G4b-aiDARuTnEC/exec"; window.ACE_WEB = {"build":"f2342968b1","push":false,"channel":"next"};</script>
+<script>window.ACE_API = "https://script.google.com/macros/s/AKfycbyntfH-As7scfhvSp8JK3xskHSYJKeLmz3hUjyozvto7i8meIHAe_G4b-aiDARuTnEC/exec"; window.ACE_WEB = {"build":"db9134ded5","push":false,"channel":"next"};</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -456,6 +456,16 @@
   .daynav .dnpick input { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; font-size: 16px; cursor: pointer; }
   .pastnote { display: flex; gap: 8px; align-items: center; margin: 10px 0 0; padding: 10px 12px; border-radius: 12px; background: var(--fill); color: var(--muted); font-size: 14px; }
   .pastnote .ic { width: 16px; height: 16px; flex: none; }
+  .calprev { list-style: none; margin: 6px 0 2px; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+  .calprev li { padding: 6px 8px; border-radius: 10px; background: rgba(127,127,127,.1); text-align: left; }
+  .calprev .cpn { display: flex; align-items: center; gap: 6px; font-size: 14px; line-height: 1.3; }
+  .calprev .cpn b { font-weight: 600; overflow: hidden; text-overflow: ellipsis; }
+  .calprev .cpk { flex: none; font-size: 10px; font-weight: 800; letter-spacing: .04em; padding: 2px 5px; border-radius: 5px; background: rgba(127,127,127,.25); }
+  .calprev .cpk.del { background: rgba(52,120,246,.22); }
+  .calprev .cpk.pu { background: rgba(255,159,10,.25); }
+  .calprev .cpm { color: var(--muted); font-size: 12px; margin-top: 1px; }
+  .calprev .cpi { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+  .calprev .cpi span { font-size: 11px; padding: 1px 6px; border-radius: 999px; background: var(--fill); color: var(--muted); }
   .raddp { text-align: left; }
   .raddbtns { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
   .raddbtns label.sbtn { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
@@ -4179,6 +4189,13 @@ function calNav() {
     </div></div>`;
 }
 function calMine(day) { return ME ? day.vehicles.filter((v) => (v.crewNames || []).indexOf(ME) !== -1) : []; }
+/* What each job is, at a glance: kind of items only, never quantities (those come from the pull sheet on the day). */
+function calPreview(v) {
+  if (!v.list || !v.list.length) return '';
+  return `<ul class="calprev">${v.list.map((j) => `<li><div class="cpn"><span class="cpk ${j.kind === 'Pickup' ? 'pu' : 'del'}">${j.kind === 'Pickup' ? 'PU' : j.kind === 'Delivery' ? 'DEL' : esc(j.kind || '')}</span><b>${esc(j.name)}</b></div>
+    ${j.city || j.time ? `<div class="cpm">${[j.city, j.time].filter(Boolean).map(esc).join(' · ')}</div>` : ''}
+    ${j.items && j.items.length ? `<div class="cpi">${j.items.map((x) => `<span>${esc(x)}</span>`).join('')}</div>` : ''}</li>`).join('')}</ul>`;
+}
 function calWeek(wait) {
   const a = weekStartK(CAL_FOCUS), t = dayKeyFor(0);
   let h = '', shown = 0, curMonth = '';
@@ -4205,7 +4222,7 @@ function calWeek(wait) {
         day.vehicles.map((v) => {
           const crew = v.crewNames && v.crewNames.length ? v.crewNames.map((n) => (n === ME ? `<b>${pname(n)}</b>` : pname(n))).join(', ') : esc(v.crewText);
           return `<div class="caltruck"><div class="tl"><span class="dot" style="background:${truckColor(v.vehicle)}"></span><span class="tn">${esc(v.vehicle)}</span>${loadBadge(v.load, true)}</div>
-            <div class="tc">${v.jobs} ${v.jobs === 1 ? 'job' : 'jobs'} · ${crew}</div></div>`;
+            <div class="tc">${v.jobs} ${v.jobs === 1 ? 'job' : 'jobs'} · ${crew}</div>${calPreview(v)}</div>`;
         }).join('');
     const tap = day && day.vehicles.length && off >= -pastDays();
     h += `<${tap ? 'button' : 'div'} class="${cls.join(' ')}"${tap ? ` data-act="calday" data-off="${off}"` : ''} data-k="${k}">
@@ -6547,7 +6564,9 @@ function renderJobSum() {
   h += `</section>`;
   // Pull sheet
   const P = SUM && SUM.ps;
-  if (!P || !P.off) {
+  const early = OFFSET > 1 && !psCanEdit() && !(SIGNED && isOfficeRole(ROLE));
+  if (early) h += `<section class="card jssec"><div class="jshd"><span class="grow">${icon('doc')}Pull sheet</span></div><p class="muted jsnone">The pull sheet opens the day before the job.</p></section>`;
+  else if (!P || !P.off) {
     const pu = kind === 'Pickup';
     const canPs = psCanEdit();
     h += `<section class="card jssec"><div class="jshd"><span class="grow">${icon('doc')}Pull sheet</span></div>`;
