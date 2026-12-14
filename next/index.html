@@ -11,7 +11,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="../favicon-32.png" sizes="32x32">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
-<script>window.ACE_API = "https://script.google.com/macros/s/AKfycbyntfH-As7scfhvSp8JK3xskHSYJKeLmz3hUjyozvto7i8meIHAe_G4b-aiDARuTnEC/exec"; window.ACE_WEB = {"build":"105e32b329","push":false,"channel":"next"};</script>
+<script>window.ACE_API = "https://script.google.com/macros/s/AKfycbyntfH-As7scfhvSp8JK3xskHSYJKeLmz3hUjyozvto7i8meIHAe_G4b-aiDARuTnEC/exec"; window.ACE_WEB = {"build":"d9e9a19d97","push":false,"channel":"next"};</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -6438,8 +6438,8 @@ let SUM_KEY = null;
 // a double slash inside template strings, so the address is built in plain quotes.
 const GS_PROJECT_URL = 'https:' + '//pro.goodshuffle.com/app/project/detail?id=';
 function gsUrl(contract, tab) { const c = String(contract || '').replace(/\D/g, ''); return c ? GS_PROJECT_URL + c + '&tab=' + (tab || 'files') : ''; }
-/** Office staff (sales, managers, owners) have Goodshuffle accounts; the crew don't. */
-function gsCan() { return !!MGR_PIN && (SIGNED ? isOfficeRole(ROLE) : true); }
+/** Office staff (sales, managers, owners) have Goodshuffle accounts, and so do some leads (named in Settings). */
+function gsCan() { return SIGNED ? !!((LAST_DATA && LAST_DATA.gsLinks) || isOfficeRole(ROLE)) : !!MGR_PIN; }
 function gsLinks(j) {
   if (!gsCan() || !gsUrl(j.contract)) return '';
   const a = (tab, label, sub) => '<a class="psjob gslink" target="_blank" rel="noopener" href="' + esc(gsUrl(j.contract, tab)) + '">' + icon('extlink') + '<span><b>' + label + '</b><small>' + sub + '</small></span>' + icon('chevR', 'chev') + '</a>';
