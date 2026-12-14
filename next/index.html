@@ -11,7 +11,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="../favicon-32.png" sizes="32x32">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
-<script>window.ACE_API = "https://script.google.com/macros/s/AKfycbyntfH-As7scfhvSp8JK3xskHSYJKeLmz3hUjyozvto7i8meIHAe_G4b-aiDARuTnEC/exec"; window.ACE_WEB = {"build":"87b42a8609","push":false,"channel":"next"};</script>
+<script>window.ACE_API = "https://script.google.com/macros/s/AKfycbyntfH-As7scfhvSp8JK3xskHSYJKeLmz3hUjyozvto7i8meIHAe_G4b-aiDARuTnEC/exec"; window.ACE_WEB = {"build":"fb00300b98","push":false,"channel":"next"};</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -498,6 +498,9 @@
   .liverow.driving .lvw { color: #4c8dff; }
   .liverow.site .lvw { color: #30d158; }
   .liverow .obsw { width: 10px; height: 10px; border-radius: 3px; flex: none; }
+  .gtform { display: grid; gap: 8px; margin-top: 10px; }
+  .gtform input { width: 100%; }
+  .gtform .sbtn { justify-self: start; }
   .raddp { text-align: left; }
   .raddbtns { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
   .raddbtns label.sbtn { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
@@ -1952,7 +1955,7 @@
 </nav>
 
 <script>
-const MGR_HASH = 'ZeNIQAis51dH';
+const MGR_HASH = '263mrzeYmWw_';
 const OPT = {
   work: ['Drop-off', 'Setup', 'Teardown', 'Pickup'],
   crewSize: ['1', '2', '3', '4', '5', '6+'],
@@ -3955,7 +3958,7 @@ function liveLine(veh) {
   if (!T) return `<div data-live="${esc(veh)}" class="liveln mute">${icon('pin')}<span>Locating…</span></div>`;
   if (T.none) return `<div data-live="${esc(veh)}" class="liveln mute">${icon('pin')}<span>No GPS for this truck. Link its tracker in App settings › Connections.</span></div>`;
   const stale = T.ageMin != null && T.ageMin > 15;
-  return `<div data-live="${esc(veh)}" class="liveln ${esc(T.state || '')}${stale ? ' stale' : ''}">${icon('pin')}<span><b>${esc(T.where || '')}</b>${T.to ? ' · ' + liveDist(T) : ''}<small>${T.ageMin != null ? 'GPS ' + liveAge(T.ageMin) : ''}${T.fromStops ? ' · parked spots only' : ''}</small></span><button class="sbtn gray" data-act="livemap" data-veh="${esc(veh)}">Map</button></div>`;
+  return `<div data-live="${esc(veh)}" class="liveln ${esc(T.state || '')}${stale ? ' stale' : ''}">${icon('pin')}<span><b>${esc(T.where || '')}</b>${T.to ? ' · ' + liveDist(T) : ''}<small>${T.ageMin != null ? 'GPS ' + liveAge(T.ageMin) : ''}${T.fromStops ? ' · parked spots only' : ''}${T.via === 'Geotab' ? ' · Geotab' : ''}</small></span><button class="sbtn gray" data-act="livemap" data-veh="${esc(veh)}">Map</button></div>`;
 }
 function liveMap(veh) {
   const T = LIVE && LIVE.trucks && LIVE.trucks[veh];
