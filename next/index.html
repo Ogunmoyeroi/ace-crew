@@ -11,7 +11,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="../favicon-32.png" sizes="32x32">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
-<script>window.ACE_API = "https://script.google.com/macros/s/AKfycbyntfH-As7scfhvSp8JK3xskHSYJKeLmz3hUjyozvto7i8meIHAe_G4b-aiDARuTnEC/exec"; window.ACE_WEB = {"build":"da66a73b95","push":false,"channel":"next"};</script>
+<script>window.ACE_API = "https://script.google.com/macros/s/AKfycbyntfH-As7scfhvSp8JK3xskHSYJKeLmz3hUjyozvto7i8meIHAe_G4b-aiDARuTnEC/exec"; window.ACE_WEB = {"build":"5aa2cc0f61","push":false,"channel":"next"};</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -453,7 +453,18 @@
   .daynav .dnpick { position: relative; display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; background: var(--fill); font-size: 14px; font-weight: 600; cursor: pointer; overflow: hidden; }
   .daynav .dnpick.on { background: var(--ink); color: var(--bg); }
   .daynav .dnpick .ic { width: 16px; height: 16px; }
-  .daynav .dnpick input { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; font-size: 16px; cursor: pointer; }
+  .daynav .dnpick { border: 0; color: inherit; font: inherit; font-size: 14px; font-weight: 600; }
+  .dpp { text-align: center; }
+  .dphd { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; font-size: 17px; }
+  .sheet .dphd .dpnav { width: 40px; height: 40px; border-radius: 50%; background: var(--fill); color: var(--ink); display: inline-flex; align-items: center; justify-content: center; padding: 0; }
+  .sheet .dphd .dpnav[disabled] { opacity: .3; }
+  .dpgrid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+  .dpgrid.dpw span { text-align: center; font-size: 12px; color: var(--muted); padding: 4px 0; font-weight: 600; }
+  .sheet .dpgrid .dpd { height: 42px; width: auto; border-radius: 10px; background: none; color: var(--ink); font-size: 15px; font-weight: 600; padding: 0; }
+  .sheet .dpgrid .dpd.today { box-shadow: inset 0 0 0 1.5px var(--muted); }
+  .sheet .dpgrid .dpd.on { background: var(--ink); color: var(--bg); }
+  .sheet .dpgrid .dpd[disabled] { opacity: .25; }
+  .sheet .dptoday { display: block; margin: 10px auto 0; width: auto; }
   .pastnote { display: flex; gap: 8px; align-items: center; margin: 10px 0 0; padding: 10px 12px; border-radius: 12px; background: var(--fill); color: var(--muted); font-size: 14px; }
   .pastnote .ic { width: 16px; height: 16px; flex: none; }
   .calprev { list-style: none; margin: 6px 0 2px; padding: 0; display: flex; flex-direction: column; gap: 6px; }
@@ -3304,21 +3315,47 @@ function dayNavHtml() {
   const min = dayKeyFor(-pastDays()), max = dayKeyFor(pastDays() > 90 ? 400 : 28);
   const older = OFFSET < -1 || OFFSET > 1;
   return `<div class="daynav">${OFFSET > -pastDays() ? `<button type="button" class="dnbtn" data-act="dayshift" data-d="-1">${icon('chevL')}Earlier</button>` : '<span></span>'}
-    <label class="dnpick${older ? ' on' : ''}">${icon('calendar')}<span>${older ? esc(shortDay(dayKeyFor(OFFSET))) : 'Pick a day'}</span><input type="date" class="daypick" min="${min}" max="${max}" value="${dayKeyFor(OFFSET)}" aria-label="Pick a day"></label>
+    <button type="button" class="dnpick${older ? ' on' : ''}" data-act="daypick" data-min="${min}" data-max="${max}">${icon('calendar')}<span>${older ? esc(shortDay(dayKeyFor(OFFSET))) : 'Pick a day'}</span></button>
     ${OFFSET < -1 ? `<button type="button" class="dnbtn" data-act="dayshift" data-d="1">Later${icon('chevR')}</button>` : '<span></span>'}</div>`;
 }
-document.addEventListener('change', (e) => {
-  if (!e.target || !e.target.classList || !e.target.classList.contains('daypick')) return;
-  const off = offsetForKey(e.target.value);
-  if (off == null) return;
-  if (off < -pastDays()) { toast('You can go back ' + pastDays() + ' days.', true); e.target.value = dayKeyFor(OFFSET); return; }
-  OFFSET = off; RETURN_TO = null; loadJobs();
-});
-// Computers: open the date picker on a tap anywhere on the pill (phones open it by themselves).
-document.addEventListener('click', (e) => {
-  const inp = e.target && e.target.classList && e.target.classList.contains('daypick') ? e.target : null;
-  if (inp && typeof inp.showPicker === 'function') { try { inp.showPicker(); } catch (x) { /* the browser opens it itself */ } }
-});
+/* Our own month calendar: the phone's and browser's built-in date picker doesn't open inside Google's app frame. */
+function dayPickSheet(b) {
+  const min = b.dataset.min, max = b.dataset.max, today = dayKeyFor(0), cur = dayKeyFor(OFFSET);
+  const p = cur.split('-').map(Number);
+  let y = p[0], m = p[1] - 1;
+  const wrap = document.createElement('div');
+  wrap.className = 'sheetwrap';
+  const key = (yy, mm, dd) => yy + '-' + String(mm + 1).padStart(2, '0') + '-' + String(dd).padStart(2, '0');
+  const draw = () => {
+    const first = new Date(y, m, 1), days = new Date(y, m + 1, 0).getDate(), lead = first.getDay();
+    const mk = key(y, m, 1).slice(0, 7);
+    const cells = [];
+    for (let i = 0; i < lead; i++) cells.push('<span></span>');
+    for (let dd = 1; dd <= days; dd++) {
+      const k = key(y, m, dd), off = k < min || k > max;
+      cells.push(`<button type="button" class="dpd${k === cur ? ' on' : ''}${k === today ? ' today' : ''}" data-k="${k}"${off ? ' disabled' : ''}>${dd}</button>`);
+    }
+    wrap.innerHTML = `<div class="sheet" role="dialog" aria-modal="true" aria-label="Pick a day"><div class="sheetpanel dpp">
+      <div class="dphd"><button type="button" class="dpnav" data-n="-1"${mk <= min.slice(0, 7) ? ' disabled' : ''} aria-label="Earlier month">${icon('chevL')}</button>
+        <b>${first.toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}</b>
+        <button type="button" class="dpnav" data-n="1"${mk >= max.slice(0, 7) ? ' disabled' : ''} aria-label="Later month">${icon('chevR')}</button></div>
+      <div class="dpgrid dpw">${['S', 'M', 'T', 'W', 'T', 'F', 'S'].map((w) => `<span>${w}</span>`).join('')}</div>
+      <div class="dpgrid">${cells.join('')}</div>
+      <button type="button" class="linkbtn dptoday" data-k="${today}">Go to today</button></div>
+      <button class="cancel" type="button" data-x="1">Cancel</button></div>`;
+  };
+  draw();
+  const close = () => { wrap.classList.remove('show'); setTimeout(() => wrap.remove(), 300); };
+  wrap.addEventListener('click', (e) => {
+    if (e.target === wrap || e.target.closest('[data-x]')) { close(); return; }
+    const n = e.target.closest('.dpnav');
+    if (n && !n.disabled) { m += Number(n.dataset.n); if (m < 0) { m = 11; y--; } if (m > 11) { m = 0; y++; } draw(); wrap.classList.add('show'); return; }
+    const d = e.target.closest('[data-k]');
+    if (d && !d.disabled) { const off = offsetForKey(d.dataset.k); close(); if (off != null) { OFFSET = off; RETURN_TO = null; loadJobs(); } }
+  });
+  document.body.appendChild(wrap);
+  requestAnimationFrame(() => wrap.classList.add('show'));
+}
 function dayKeyFor(offset) {
   const d = new Date();
   d.setDate(d.getDate() + offset);
@@ -8456,6 +8493,7 @@ const ACTIONS = {
   truckpause: (b) => { truckPause(b); },
   pitstart: (b) => { pitStartSheet(b); },
   vswap: (b) => { vSwapSheet(b); },
+  daypick: (b) => { dayPickSheet(b); },
   livemap: (b) => { liveMap(b.dataset.veh); },
   pitend: (b) => { pitEnd(b); },
   mkpinsave: () => { mkPinSave(); },
