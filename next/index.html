@@ -11,7 +11,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="../favicon-32.png" sizes="32x32">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
-<script>window.ACE_API = "https://script.google.com/macros/s/AKfycbyntfH-As7scfhvSp8JK3xskHSYJKeLmz3hUjyozvto7i8meIHAe_G4b-aiDARuTnEC/exec"; window.ACE_WEB = {"build":"f63eb8a837","push":false,"channel":"next"};</script>
+<script>window.ACE_API = "https://script.google.com/macros/s/AKfycbyntfH-As7scfhvSp8JK3xskHSYJKeLmz3hUjyozvto7i8meIHAe_G4b-aiDARuTnEC/exec"; window.ACE_WEB = {"build":"d7e49113fd","push":false,"channel":"next"};</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -525,6 +525,15 @@
   .partner b { color: var(--ink); font-weight: 600; }
   .partner.sent b { color: #30d158; }
   .partner.sent > span > b:first-child { color: var(--ink); }
+  .crstartnow { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 2px 0 8px; }
+  .crstartnow .pchip b { font-weight: 700; }
+  .crdows { display: flex; flex-wrap: wrap; gap: 6px; }
+  .crdow { position: relative; }
+  .crdow input { position: absolute; opacity: 0; pointer-events: none; }
+  .crdow span { display: inline-block; padding: 8px 12px; border-radius: 999px; background: var(--fill); font-weight: 600; font-size: 14px; cursor: pointer; }
+  .crdow input:checked + span { background: var(--ink); color: var(--bg); }
+  .crdow input:focus-visible + span { outline: 2px solid var(--ink); outline-offset: 2px; }
+  select.crtime { width: 100%; }
   .gtform { display: grid; gap: 8px; margin-top: 10px; }
   .gtform input { width: 100%; }
   .gtform .sbtn { justify-self: start; }
@@ -1982,7 +1991,7 @@
 </nav>
 
 <script>
-const MGR_HASH = 'pSRVbH5QP91W';
+const MGR_HASH = 'rU9Z241lsC0U';
 const OPT = {
   work: ['Drop-off', 'Setup', 'Teardown', 'Pickup'],
   crewSize: ['1', '2', '3', '4', '5', '6+'],
