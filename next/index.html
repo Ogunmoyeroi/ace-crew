@@ -11,7 +11,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="../favicon-32.png" sizes="32x32">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
-<script>window.ACE_API = "https://script.google.com/macros/s/AKfycbyntfH-As7scfhvSp8JK3xskHSYJKeLmz3hUjyozvto7i8meIHAe_G4b-aiDARuTnEC/exec"; window.ACE_WEB = {"build":"4ee109c3ee","push":false,"channel":"next"};</script>
+<script>window.ACE_API = "https://script.google.com/macros/s/AKfycbyntfH-As7scfhvSp8JK3xskHSYJKeLmz3hUjyozvto7i8meIHAe_G4b-aiDARuTnEC/exec"; window.ACE_WEB = {"build":"8ec3833daa","push":false,"channel":"next"};</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -568,6 +568,24 @@
   .cordots span.on { background: rgba(48,209,88,.16); color: #30d158; }
   .cordots .ic { width: 12px; height: 12px; }
   .cordone summary { cursor: pointer; color: var(--muted); font-weight: 600; margin: 6px 0 10px; }
+  .corupbtn { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; height: 50px; font-size: 16px; margin-bottom: 12px; cursor: pointer; }
+  .corfile .lbl { margin-top: 10px; }
+  .big:disabled { opacity: .45; }
+  .corfile .corfhd { display: flex; gap: 8px; align-items: flex-start; }
+  .corfile .corfhd small { display: block; font-size: 13px; }
+  .corfile .corfhd .linkbtn { width: auto; margin: 0; padding: 0; font-size: 14px; }
+  .corfev { margin: 4px 0 0; font-size: 13px; }
+  .corfile input { width: 100%; }
+  .corfile input[type=date] { font-size: 16px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--card2); color: var(--ink); -webkit-appearance: none; appearance: none; min-height: 44px; }
+  .corwarn { display: flex; gap: 6px; align-items: flex-start; margin: 12px 0 0; font-size: 13px; color: #ff9f0a; }
+  .corwarn .ic { width: 16px; height: 16px; flex: none; margin-top: 1px; }
+  .cortrip { display: flex; gap: 10px; align-items: flex-start; margin-top: 12px; padding: 10px; border-radius: 12px; background: var(--fill); opacity: .65; }
+  .cortrip.on { opacity: 1; }
+  .cortrip small { display: block; color: var(--muted); font-size: 12px; margin: 4px 0 6px; }
+  .cortrip .corrow { margin-top: 2px; }
+  .corchk { flex: none; width: 28px; height: 28px; border-radius: 8px; border: 2px solid var(--muted); background: none; display: inline-flex; align-items: center; justify-content: center; color: #fff; padding: 0; margin-top: 2px; }
+  .cortrip.on .corchk { background: #1f7a3a; border-color: #1f7a3a; }
+  .corchk .ic { width: 16px; height: 16px; }
   .corform .corpdf { display: flex; align-items: center; gap: 8px; justify-content: center; cursor: pointer; }
   .corform input, .corform textarea { width: 100%; }
   .corrow { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
@@ -2264,7 +2282,7 @@ function goUp() {
 function setChrome(view, title) {
   try { markOpenForm(view); } catch (e) {}
   if (view !== 'list' && view !== 'pin') armBack();
-  const pushed = view === 'pullsheet' || view === 'jobsum' || view === 'sign' || view === 'corder' || view === 'coradd' || view === 'corsign' || view === 'psadd' || view === 'form' || view === 'truck' || view === 'runback' || view === 'rbadd' || view === 'checkout' || view === 'tasks' || view === 'mgrnotdone' || view === 'mgrfix' || view === 'mgrreview' || view === 'mgraccounts' || view === 'mgrcheckouts' || view === 'mgrdamage' || view === 'mgrmedia' || view === 'mgrrb' || view === 'mgrmaps' || view === 'mgrpart' || view === 'mgrrep' || view === 'profile' || view === 'mgrcrew' || view === 'mgrcrewp' || view === 'mgrmoney';
+  const pushed = view === 'pullsheet' || view === 'jobsum' || view === 'sign' || view === 'corder' || view === 'coradd' || view === 'corup' || view === 'corsign' || view === 'psadd' || view === 'form' || view === 'truck' || view === 'runback' || view === 'rbadd' || view === 'checkout' || view === 'tasks' || view === 'mgrnotdone' || view === 'mgrfix' || view === 'mgrreview' || view === 'mgraccounts' || view === 'mgrcheckouts' || view === 'mgrdamage' || view === 'mgrmedia' || view === 'mgrrb' || view === 'mgrmaps' || view === 'mgrpart' || view === 'mgrrep' || view === 'profile' || view === 'mgrcrew' || view === 'mgrcrewp' || view === 'mgrmoney';
   const bl = $('#backLbl');
   if (bl) bl.textContent = (view === 'mgrfix' || view === 'mgrreview' || view === 'mgraccounts' || view === 'mgrnotdone' || view === 'mgrcheckouts' || view === 'mgrdamage' || view === 'mgrmedia' || view === 'mgrrb' || view === 'mgrpart' || view === 'mgrmaps' || view === 'mgrcrew') ? (fixOnly() ? 'Today' : 'Operations') : view === 'mgrcrewp' ? 'Crew' : view === 'mgrmoney' ? (can('sales') ? 'Owner' : 'Operations') : (EDIT && view === 'form') ? (EDIT.from === 'review' ? 'Review' : EDIT.from === 'rep' ? 'Job report' : EDIT.from === 'dash' ? 'Manager' : EDIT.from === 'jobs' ? 'Today' : 'Fix reports') : 'Today';
   const tabs = ['list', 'calendar', 'scores', 'manager', 'mgrlogin', 'settings', 'me', 'mgrassist'].indexOf(view) !== -1;
@@ -7585,12 +7603,216 @@ function corCard(o) {
 function corSection() {
   const L = (WT && WT.orders) || [];
   const open = L.filter((o) => !o.done), done = L.filter((o) => o.done);
-  let h = `<div class="group-h corgh"><span>Customer orders · ${open.length}</span><button class="sbtn" data-act="coradd">${icon('plus')}Add</button></div>`;
-  if (!L.length) h += `<div class="card"><p class="muted" style="margin:0">None coming up. Tap Add and pick the order’s Goodshuffle pull sheet.</p></div>`;
+  let h = `<div class="group-h corgh"><span>Customer orders · ${open.length}</span><button class="sbtn" data-act="corupload">${icon('plus')}Add</button></div>`;
+  if (!L.length) h += `<div class="card"><p class="muted" style="margin:0">None coming up. Tap Add and upload the order’s Goodshuffle pull sheet or receipt.</p></div>`;
   h += open.map(corCard).join('');
   if (done.length) h += `<details class="cordone"><summary>Done lately · ${done.length}</summary>${done.map(corCard).join('')}</details>`;
   if (WT && WT.ordersErr) h += `<div class="card"><p class="muted">Customer orders couldn’t be read: ${esc(WT.ordersErr)}</p></div>`;
   return h;
+}
+/* ---------- Reading a Goodshuffle PDF into customer orders (pull sheet or Receipt of Goods & Services) ---------- */
+// Goodshuffle lists two trips per order: the goods going out (Drop-Off) and coming back (Pickup). For a customer
+// order those are the customer picking up here and bringing it back, so each trip becomes one order.
+const COR_ACE_RE = /customer|will[\s-]?call|in[\s-]?store|warehouse|self[\s-]?(pick|haul|serve)|5353 W\.? 79th|8521 Zionsville/i;
+const COR_TRUCK_RE = /delivery|standard pickup|specified (day|time)|set time|tent|install/i;
+function corYear(mo, dy, y) {
+  if (y) return Number(String(y).length === 2 ? '20' + y : y);
+  const now = new Date(), yr = now.getFullYear();
+  return Number(mo) < now.getMonth() + 1 - 6 ? yr + 1 : yr;
+}
+/** "Friday, 12/11 [12:00 PM]" / "Monday, 12/14/2026 [TBD]" → { date, time } */
+function corWhenOf(s) {
+  const m = String(s || '').match(/(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?\s*\[([^\]]*)\]/);
+  if (!m) return null;
+  const t = m[4].trim();
+  const tm = /tbd/i.test(t) ? '' : t.replace(/\s+for\s+.*$/i, '').replace(/\s*-\s*/, ' – ').replace(/:00(?=\s*[AP]M)/gi, '').trim();
+  return { date: corYear(m[1], m[2], m[3]) + '-' + String(m[1]).padStart(2, '0') + '-' + String(m[2]).padStart(2, '0'), time: tm };
+}
+function corLines(items) {
+  const rows = {};
+  items.forEach((i) => { const k = Math.round(i.y); const key = Object.keys(rows).find((r) => Math.abs(r - k) <= 1.5) || k; (rows[key] = rows[key] || []).push(i); });
+  return Object.keys(rows).map(Number).sort((a, b) => a - b).map((y) => ({ y, x: Math.min(...rows[y].map((i) => i.x)), h: Math.max(...rows[y].map((i) => i.h)), text: rows[y].sort((a, b) => a.x - b.x).map((i) => i.str.trim()).join(' ').replace(/\s+/g, ' ').trim() }));
+}
+function corTripKind(title, place) {
+  const t = title + ' ' + place;
+  if (COR_ACE_RE.test(t)) return 'customer';
+  if (COR_TRUCK_RE.test(title)) return 'truck';
+  return '';
+}
+/** pages from pdfText() → { kind, contract, customer, phone, event, trips: [{ type, title, date, time, place, look }], sheet } */
+function corParsePdf(pages) {
+  const all = pages.flatMap((p) => p.items.map((i) => i.str)).join('\n');
+  const first = pages[0] ? pages[0].items : [];
+  const phoneRe = /\(?\d{3}\)?[\s.-]?\d{3}[\s.-]?\d{4}/;
+  const out = { kind: '', contract: '', customer: '', phone: '', event: '', trips: [], sheet: null };
+  if (/PULL SHEET/i.test(all)) {
+    out.kind = 'Pull sheet';
+    const s = psParse(pages);
+    out.sheet = s;
+    out.contract = s.contract;
+    out.event = s.title;
+    const cl = corLines(first.filter((i) => i.y > 95 && i.y < 115 && i.x < 300)).find((l) => /^Client:/i.test(l.text));
+    if (cl) { const ph = cl.text.match(phoneRe); out.phone = ph ? ph[0] : ''; out.customer = cl.text.replace(/^Client:\s*/i, '').replace(phoneRe, '').trim(); }
+    [[60, 300, 'Pick-up'], [360, 612, 'Drop-off']].forEach(([x0, x1, type]) => {
+      const L = corLines(first.filter((i) => i.x >= x0 && i.x < x1 && i.y > 112 && i.y < 185 && i.h < 14));
+      const wi = L.findIndex((l) => corWhenOf(l.text));
+      if (wi === -1) return;
+      const when = corWhenOf(L[wi].text);
+      const title = L.slice(0, wi).map((l) => l.text).join(' ').replace(/\s*(Drop-Off|Pickup)\s*$/i, '').trim();
+      const place = L.slice(wi + 1).map((l) => l.text).join(', ');
+      out.trips.push({ type, title, place, date: when.date, time: when.time, look: corTripKind(title, place) });
+    });
+  } else if (/RECEIPT OF/i.test(all) || /Invoice #\s*\d{6,}/.test(all)) {
+    out.kind = 'Receipt';
+    out.contract = (all.match(/Invoice #\s*(\d{6,})/) || all.match(/#\s*(\d{6,})/) || [])[1] || '';
+    const left = corLines(first.filter((i) => i.x < 300 && i.y > 130 && i.y < 260)).map((l) => l.text);
+    const ci = left.findIndex((t) => /^Contact$/i.test(t));
+    if (ci !== -1) { out.customer = left[ci + 1] || ''; out.phone = ((left.slice(ci + 1, ci + 5).find((t) => phoneRe.test(t)) || '').match(phoneRe) || [''])[0]; }
+    const right = corLines(first.filter((i) => i.x >= 300 && i.y > 130 && i.y < 260)).map((l) => l.text);
+    const ei = right.findIndex((t) => /^Event Information$/i.test(t));
+    if (ei !== -1) out.event = right[ei + 1] || '';
+    // Items: category bars (name far left, date far right), each item's quantity at the far right under its name.
+    const cats = [];
+    let cat = null, logi = null, stop = false;
+    pages.forEach((pg) => {
+      if (stop) return;
+      const W = pg.w || 612, H = pg.h || 792;
+      const its = pg.items.filter((i) => i.y > 20 && i.y < H - 12).sort((a, b) => a.y - b.y || a.x - b.x);
+      const end = its.find((i) => /^Receipt of Goods & Services Agreement$/i.test(i.str.trim()));
+      const limit = end ? end.y : H - 12;
+      if (end) stop = true;
+      const heads = its.filter((i) => i.y < limit && i.x < 40 && i.h < 10.5 && (its.some((d) => d.x > W * 0.8 && Math.abs(d.y - i.y) < 2 && /^\d{1,2}\/\d{1,2}\/\d{4}$/.test(d.str.trim())) || /^Logistics$/i.test(i.str.trim())));
+      const qtys = its.filter((i) => i.y < limit && i.x > W * 0.88 && /^\d+$/.test(i.str.trim()) && i.h >= 8.5 && i.h < 10);
+      const names = corLines(its.filter((i) => i.y < limit && i.x >= 90 && i.x < W * 0.85 && i.h >= 9.5 && i.h < 10.5));
+      const bodies = corLines(its.filter((i) => i.y < limit && i.x >= 90 && i.x < W * 0.85 && i.h < 9.5));
+      const marks = qtys.map((q) => ({ t: 'q', y: q.y, q })).concat(heads.map((h) => ({ t: 'h', y: h.y, h }))).sort((a, b) => a.y - b.y);
+      let last = -1;
+      marks.forEach((m, k) => {
+        if (m.t === 'h') {
+          const nm = m.h.str.trim();
+          if (/^Logistics$/i.test(nm)) { logi = []; cat = null; } else { logi = null; cat = /^(Contract Terms|Fees?|Damage Waiver)$/i.test(nm) ? null : { name: nm, items: [] }; if (cat) cats.push(cat); }
+          last = m.y; return;
+        }
+        const nmL = names.filter((n) => n.y > last + 1 && n.y <= m.y + 1);
+        if (!nmL.length) return;
+        const top = nmL[nmL.length - 1];
+        last = m.y + 1;
+        if (logi) {
+          const next = marks[k + 1] ? marks[k + 1].y : limit;
+          const after = bodies.filter((b) => b.y > m.y && b.y < next);
+          const wi = after.findIndex((b) => corWhenOf(b.text));
+          logi.push({ title: top.text, when: wi === -1 ? null : corWhenOf(after[wi].text), place: wi === -1 ? '' : (after[wi + 1] || {}).text || '' });
+        } else if (cat) cat.items.push({ id: top.text.toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 60), qty: +m.q.str.trim(), name: top.text.replace(/\s*\((Drop-Off|Pickup)\)\s*$/i, ''), sub: top.x > 110 });
+      });
+      if (logi && logi.length) out.trips = logi.filter((l) => l.when).map((l) => {
+        const back = /\(Pickup\)|pick\s?up|return/i.test(l.title) && !/\(Drop-Off\)/i.test(l.title);
+        const title = l.title.replace(/\s*\((Drop-Off|Pickup)\)\s*$/i, '');
+        return { type: back ? 'Drop-off' : 'Pick-up', title, place: l.place, date: l.when.date, time: l.when.time, look: corTripKind(title, l.place) };
+      });
+    });
+    const cs = cats.filter((c) => c.items.length);
+    if (cs.length) out.sheet = { contract: out.contract, title: out.event, delivery: '', cats: cs };
+  }
+  out.customer = out.customer.slice(0, 120);
+  return out;
+}
+/* Add orders by uploading the Goodshuffle PDFs: each one is read on the phone, its trips become orders to confirm. */
+let COR_UP = null;
+function corUploadOpen() { COR_UP = { files: [] }; renderCorUp(); }
+function renderCorUp() {
+  VIEW = 'corup';
+  setChrome('corup', 'Customer orders');
+  const U = COR_UP;
+  const n = U.files.reduce((a, f) => a + f.trips.filter((t) => t.on).length, 0);
+  const fileCard = (f, fi) => {
+    if (f.err) return `<section class="card corfile"><b>${esc(f.name)}</b><p class="muted" style="margin:4px 0 0">${esc(f.err)}</p><button class="linkbtn" data-act="corupdrop" data-f="${fi}">Remove</button></section>`;
+    const allTruck = f.trips.length && f.trips.every((t) => t.look === 'truck');
+    return `<section class="card corfile">
+      <div class="corfhd"><span class="grow"><b>${esc(f.customer || f.event || f.name)}</b><small class="muted">${esc(f.kind)}${f.contract ? ' · #' + esc(f.contract) : ''}${f.items ? ' · ' + f.items + ' item lines' : ''}</small></span><button class="linkbtn" data-act="corupdrop" data-f="${fi}">Remove</button></div>
+      ${f.event && f.event !== f.customer ? `<p class="muted corfev">${esc(f.event)}</p>` : ''}
+      <div class="corrow"><div><label class="lbl">Customer</label><input type="text" maxlength="120" data-cf="${fi}" data-k="customer" value="${esc(f.customer)}"></div>
+        <div><label class="lbl">Phone</label><input type="tel" data-cf="${fi}" data-k="phone" value="${esc(f.phone)}"></div></div>
+      ${allTruck ? `<p class="corwarn">${icon('alert')}Goodshuffle lists ${f.trips.length > 1 ? 'these as ACE truck trips' : 'this as an ACE truck trip'}. Check the ones where the customer comes to the warehouse.</p>` : ''}
+      ${f.trips.map((t, ti) => `<div class="cortrip${t.on ? ' on' : ''}">
+        <button type="button" class="corchk" data-act="coruptoggle" data-f="${fi}" data-t="${ti}" aria-pressed="${t.on}" aria-label="Add this ${t.type === 'Pick-up' ? 'pick-up' : 'drop-off'}">${t.on ? icon('check') : ''}</button>
+        <div class="grow"><span class="cortype ${t.type === 'Pick-up' ? 'pu' : 'do'}">${t.type === 'Pick-up' ? 'Customer pick-up' : 'Customer drop-off'}</span>
+          <small>${esc(t.title || (t.type === 'Pick-up' ? 'Order going out' : 'Order coming back'))}${t.place ? ' · ' + esc(t.place) : ''}</small>
+          <div class="corrow"><input type="date" data-cf="${fi}" data-t="${ti}" data-k="date" value="${esc(t.date)}" aria-label="Date"><input type="text" data-cf="${fi}" data-t="${ti}" data-k="time" value="${esc(t.time)}" placeholder="Time" aria-label="Time"></div></div></div>`).join('')}
+    </section>`;
+  };
+  app.innerHTML = `<div class="ltitle"><h1>Add customer orders</h1><div class="lsub">Upload the Goodshuffle pull sheet or receipt. The app reads the customer, the dates and the items.</div></div>
+    <label class="sbtn fill corpdf corupbtn">${icon('doc')}${U.files.length ? 'Add more PDFs' : 'Upload PDFs'}<input type="file" accept="application/pdf,.pdf" multiple class="corup-in" hidden></label>
+    ${U.busy ? `<p class="muted center">${esc(U.busy)}</p>` : ''}
+    ${U.files.map(fileCard).join('')}
+    ${U.files.length ? `<button class="big" data-act="corupsave"${n ? '' : ' disabled'} style="margin-top:6px">${n ? 'Add ' + n + ' order' + (n === 1 ? '' : 's') : 'Check at least one'}</button>` : ''}
+    <button class="linkbtn" data-act="coradd">Type one in instead</button>
+    <button class="linkbtn" data-act="jobs">← Back to the warehouse board</button>`;
+}
+function corUpKeep() {
+  if (!COR_UP) return;
+  document.querySelectorAll('[data-cf]').forEach((el) => {
+    const f = COR_UP.files[+el.dataset.cf];
+    if (!f) return;
+    if (el.dataset.t != null) f.trips[+el.dataset.t][el.dataset.k] = el.value; else f[el.dataset.k] = el.value;
+  });
+}
+async function corUpFiles(input) {
+  const list = [...(input.files || [])].slice(0, 12);
+  input.value = '';
+  if (!list.length) return;
+  corUpKeep();
+  for (let i = 0; i < list.length; i++) {
+    const file = list[i];
+    COR_UP.busy = 'Reading ' + (i + 1) + ' of ' + list.length + '…'; renderCorUp();
+    const f = { name: file.name, file };
+    try {
+      const r = corParsePdf(await pdfText(file));
+      if (!r.kind) f.err = 'This isn’t a Goodshuffle pull sheet or receipt.';
+      else {
+        Object.assign(f, { kind: r.kind, contract: r.contract, customer: r.customer || (r.event || '').replace(/\s+-\s+.*$/, ''), phone: r.phone, event: r.event, sheet: r.sheet, items: r.sheet ? psCount(r.sheet) : 0 });
+        f.trips = (r.trips.length ? r.trips : [{ type: 'Pick-up', title: '', place: '', date: '', time: '', look: '' }]).map((t) => Object.assign({}, t, { on: t.look !== 'truck' }));
+        // The same contract uploaded twice (pull sheet and receipt): keep one, with the best of both.
+        const twin = r.contract && COR_UP.files.find((x) => x.contract === r.contract && !x.err);
+        if (twin) {
+          if (!twin.sheet || (r.kind === 'Pull sheet' && f.sheet)) { twin.sheet = f.sheet; twin.items = f.items; twin.file = file; twin.kind = r.kind; }
+          twin.phone = twin.phone || f.phone;
+          continue;
+        }
+      }
+    } catch (e) { f.err = (e && e.message) === 'offline' ? 'Couldn’t load the PDF reader. Check signal.' : 'Couldn’t read this PDF.'; }
+    COR_UP.files.push(f);
+  }
+  COR_UP.busy = '';
+  renderCorUp();
+}
+async function corUpSave(btn) {
+  corUpKeep();
+  const jobs = [];
+  COR_UP.files.forEach((f) => !f.err && f.trips.forEach((t) => t.on && jobs.push({ f, t })));
+  const bad = jobs.find((j) => !j.t.date);
+  if (bad) { toast('Pick the date for ' + (bad.f.customer || 'each order') + '.', true); return; }
+  if (jobs.some((j) => !j.f.customer.trim() && !j.f.contract)) { toast('Add the customer’s name.', true); return; }
+  btn.disabled = true;
+  let done = 0, last = null;
+  try {
+    for (const { f, t } of jobs) {
+      btn.textContent = 'Saving ' + (done + 1) + ' of ' + jobs.length + '…';
+      const r = await callT('addCustomerOrder', 120000, PIN, { type: t.type, customer: f.customer, contract: f.contract, phone: f.phone, date: t.date, time: t.time,
+        notes: [t.title, t.place].filter(Boolean).join(' · '), items: f.sheet, fileId: f.fileId || '', pdf: f.fileId || !f.file ? '' : await psFileB64(f.file), by: SIGNED || ME || '' });
+      if (!r.ok) throw new Error(r.message);
+      if (r.fileId) f.fileId = r.fileId;
+      t.on = false; done++; last = r;
+    }
+    toast(done + ' customer order' + (done === 1 ? '' : 's') + ' added.');
+    COR_UP = null;
+    if (WT && last) WT.orders = last.orders;
+    loadTasks();
+  } catch (e) {
+    btn.disabled = false; renderCorUp();
+    if (isNetErr(e)) toast((done ? done + ' saved. ' : '') + 'No signal, so the rest weren’t saved. Try again.', true);
+    else if (e && /PIN|MANAGER/.test(e.message || '')) handleErr(e);
+    else toast((done ? done + ' saved. ' : '') + (e.message || 'Couldn’t save.'), true);
+  }
 }
 /* Add from the Goodshuffle pull sheet (or by hand). */
 function corGuess(sheet) {
@@ -7797,6 +8019,7 @@ document.addEventListener('change', async (e) => {
   const t = e.target;
   if (!t || !t.classList) return;
   if (t.classList.contains('corpdf-in')) corPdf(t);
+  else if (t.classList.contains('corup-in')) corUpFiles(t);
   else if (t.classList.contains('correc-in')) {
     const f = t.files && t.files[0]; t.value = '';
     if (f && COR_SIGN) { try { COR_SIGN.receipt = await resizeImage(f, 1600); renderCorSign(); } catch (x) { toast('That photo couldn’t be read.', true); } }
@@ -8684,7 +8907,7 @@ const ACTIONS = {
     (async () => {
       if ((VIEW === 'form' || VIEW === 'truck') && el.classList.contains('back') && !(await askLeave())) return;
       if (VIEW === 'corsign' && COR) { COR_SIGN = null; VIEW = 'corder'; setChrome('corder', 'Customer order'); renderCor(); return; }
-      if (VIEW === 'corder' || VIEW === 'coradd') { COR = null; COR_ADD = null; loadTasks(); return; }
+      if (VIEW === 'corder' || VIEW === 'coradd' || VIEW === 'corup') { COR = null; COR_ADD = null; COR_UP = null; loadTasks(); return; }
       if ((VIEW === 'pullsheet' || VIEW === 'psadd' || VIEW === 'sign') && SUM_KEY) { CS = null; openJobSum(SUM_KEY); return; }
       if (VIEW === 'sign') CS = null;
       if (VIEW === 'jobsum') SUM_KEY = null;
@@ -8851,6 +9074,10 @@ const ACTIONS = {
   vswap: (b) => { vSwapSheet(b); },
   hophotos: (b) => { handoffPhotos(b.dataset.key); },
   coradd: () => { corAddOpen(); },
+  corupload: () => { corUploadOpen(); },
+  coruptoggle: (b) => { corUpKeep(); const tr = COR_UP.files[+b.dataset.f].trips[+b.dataset.t]; tr.on = !tr.on; renderCorUp(); },
+  corupdrop: (b) => { corUpKeep(); COR_UP.files.splice(+b.dataset.f, 1); renderCorUp(); },
+  corupsave: (b) => { corUpSave(b); },
   cortype: (b) => { corKeep(); COR_ADD.type = b.dataset.t; renderCorAdd(); },
   corsave: (b) => { corSave(b); },
   coropen: (b) => { corOpen(b.dataset.id); },
