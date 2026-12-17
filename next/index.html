@@ -11,7 +11,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="../favicon-32.png" sizes="32x32">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
-<script>window.ACE_API = "https://script.google.com/macros/s/AKfycbyntfH-As7scfhvSp8JK3xskHSYJKeLmz3hUjyozvto7i8meIHAe_G4b-aiDARuTnEC/exec"; window.ACE_WEB = {"build":"8ec3833daa","push":false,"channel":"next"};</script>
+<script>window.ACE_API = "https://script.google.com/macros/s/AKfycbyntfH-As7scfhvSp8JK3xskHSYJKeLmz3hUjyozvto7i8meIHAe_G4b-aiDARuTnEC/exec"; window.ACE_WEB = {"build":"d4bdb4e37a","push":false,"channel":"next"};</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -577,6 +577,14 @@
   .corfev { margin: 4px 0 0; font-size: 13px; }
   .corfile input { width: 100%; }
   .corfile input[type=date] { font-size: 16px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--card2); color: var(--ink); -webkit-appearance: none; appearance: none; min-height: 44px; }
+  .corlist .corfhd { margin-bottom: 2px; }
+  .cortrip.slim { margin-top: 8px; padding: 8px 10px; }
+  .corslimhd { display: flex; gap: 8px; align-items: center; margin-bottom: 6px; }
+  .corst { font-size: 12px; color: var(--muted); }
+  .corst.ch { color: #ff9f0a; }
+  .cordue { color: #ff9f0a; }
+  .corbulk { display: flex; gap: 18px; justify-content: flex-end; margin: -4px 2px 8px; }
+  .corbulk .linkbtn { width: auto; margin: 0; padding: 0; font-size: 14px; }
   .corwarn { display: flex; gap: 6px; align-items: flex-start; margin: 12px 0 0; font-size: 13px; color: #ff9f0a; }
   .corwarn .ic { width: 16px; height: 16px; flex: none; margin-top: 1px; }
   .cortrip { display: flex; gap: 10px; align-items: flex-start; margin-top: 12px; padding: 10px; border-radius: 12px; background: var(--fill); opacity: .65; }
@@ -7716,6 +7724,107 @@ function corParsePdf(pages) {
   out.customer = out.customer.slice(0, 120);
   return out;
 }
+/* ---------- Goodshuffle "Project List Export" (the .xlsx, or the same export saved as a PDF): many orders at once ---------- */
+// Every row is one project; its Logistics Start is the customer picking up, its Logistics End is them bringing it back.
+// Columns are found by their names, so the export can have any columns in any order.
+const COR_SKIP_ITEM = /contracts? must be signed|damage waiver|delivery fee|fuel surcharge|^fees?$|service fee|travel fee/i;
+const XLSX_VER = '0.18.5';
+let XLSX_LIB = null;
+async function xlsxLoad() {
+  if (XLSX_LIB) return XLSX_LIB;
+  // Plain quotes on purpose: Google's page server strips anything after // inside `template strings`.
+  const src = 'https:' + '//cdnjs.cloudflare.com/ajax/libs/xlsx/' + XLSX_VER + '/xlsx.full.min.js';
+  await new Promise((ok, bad) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => bad(new Error('offline')); document.head.appendChild(s); });
+  XLSX_LIB = window.XLSX;
+  return XLSX_LIB;
+}
+function corDateKey(v) {
+  if (v instanceof Date && !isNaN(v)) return v.getFullYear() + '-' + String(v.getMonth() + 1).padStart(2, '0') + '-' + String(v.getDate()).padStart(2, '0');
+  const m = String(v || '').match(/(\d{1,2})\/(\d{1,2})\/(\d{2,4})/) || String(v || '').match(/(\d{4})-(\d{1,2})-(\d{1,2})/);
+  if (!m) return '';
+  return m[1].length === 4 ? m[1] + '-' + m[2].padStart(2, '0') + '-' + m[3].padStart(2, '0') : corYear(m[1], m[2], m[3]) + '-' + m[1].padStart(2, '0') + '-' + m[2].padStart(2, '0');
+}
+function corTimeText(v) {
+  if (v instanceof Date && !isNaN(v)) { let h = v.getHours(); const mi = v.getMinutes(); const ap = h < 12 ? 'AM' : 'PM'; h = h % 12 || 12; return h + (mi ? ':' + String(mi).padStart(2, '0') : '') + ' ' + ap; }
+  const s = String(v || '').trim();
+  if (!s || /tbd/i.test(s)) return '';
+  return s.replace(/\s*(EST|EDT|CST|CDT|ET)\b/i, '').replace(/:00(?=\s*[AP]M)/i, '').trim();
+}
+/** "60 x Madison Plate\n    8 x Grey table" → [{ qty, name, sub }] (indented lines are the item picked for the line above) */
+function corItemsText(s) {
+  return String(s || '').split(/\n/).map((l) => { const m = l.match(/^(\s*)(\d+)\s*x\s+(.+?)\s*$/i); return m ? { qty: +m[2], name: m[3].replace(/\s*!!\s*$/, ''), sub: m[1].length > 0 } : null; })
+    .filter((x) => x && !COR_SKIP_ITEM.test(x.name));
+}
+/** Header names → which field. */
+function corCol(h) {
+  const s = String(h || '').toLowerCase().replace(/\s+/g, ' ').trim();
+  if (/^project id|^project #|^project no/.test(s)) return 'contract';
+  if (/^project name/.test(s)) return 'project';
+  if (/^client name|^client$|^customer/.test(s)) return 'customer';
+  if (/phone/.test(s)) return 'phone';
+  if (/^status$/.test(s)) return 'status';
+  if (/logistics start date/.test(s)) return 'start';
+  if (/logistics start time/.test(s)) return 'startTime';
+  if (/logistics end date/.test(s)) return 'end';
+  if (/logistics end time/.test(s)) return 'endTime';
+  if (/^line items \(top-level only\)/.test(s)) return 'itemsTop';
+  if (/^line items$/.test(s)) return 'items';
+  if (/remaining balance|amount due/.test(s)) return 'due';
+  return '';
+}
+/** Rows of { field: value } → review entries (one per project). */
+function corFromRows(rows, kindName) {
+  return rows.filter((r) => /\d{6,}/.test(String(r.contract || '')) && (r.start || r.end)).map((r) => {
+    const full = corItemsText(r.items), top = corItemsText(r.itemsTop);
+    const list = full.length ? full : top;
+    const due = parseFloat(String(r.due || '').replace(/[^\d.]/g, '')) || 0;
+    const trips = [];
+    if (r.start) trips.push({ type: 'Pick-up', title: '', place: '', date: corDateKey(r.start), time: 'startTime' in r ? corTimeText(r.startTime) : null, look: '' });
+    if (r.end) trips.push({ type: 'Drop-off', title: '', place: '', date: corDateKey(r.end), time: 'endTime' in r ? corTimeText(r.endTime) : null, look: '' });
+    return { kind: kindName, list: true, contract: String(r.contract).replace(/\D/g, ''), customer: String(r.customer || '').trim(), phone: String(r.phone || '').trim(),
+      event: String(r.project || '').trim(), status: String(r.status || ''), due, itemsWeak: !full.length,
+      sheet: list.length ? { title: String(r.project || ''), delivery: '', cats: [{ name: 'Items', items: list.map((x, i) => Object.assign({ id: 'i' + i }, x)) }] } : null,
+      items: list.length, trips: trips.filter((t) => t.date) };
+  }).filter((f) => f.trips.length);
+}
+async function corReadXlsx(file) {
+  const X = await xlsxLoad();
+  const wb = X.read(new Uint8Array(await file.arrayBuffer()), { type: 'array', cellDates: true });
+  const ws = wb.Sheets[wb.SheetNames[0]];
+  const grid = X.utils.sheet_to_json(ws, { header: 1, raw: true, defval: '' });
+  const hi = grid.findIndex((r) => r.some((c) => corCol(c) === 'contract'));
+  if (hi === -1) return null;
+  const cols = grid[hi].map(corCol);
+  const rows = grid.slice(hi + 1).map((r) => { const o = {}; cols.forEach((k, i) => { if (k) o[k] = r[i]; }); return o; });
+  return corFromRows(rows, 'Goodshuffle export');
+}
+/** The export saved as a PDF: columns by the header's position, each project's item lines grouped around its row. */
+function corParseExportPdf(pages) {
+  const rows = [];
+  pages.forEach((pg) => {
+    const its = pg.items.slice().sort((a, b) => a.y - b.y || a.x - b.x);
+    const headY = (its.find((i) => /^Project ID$/i.test(i.str.trim())) || {}).y;
+    if (headY == null) return;
+    const heads = its.filter((i) => Math.abs(i.y - headY) < 2).map((i) => ({ x: i.x, k: corCol(i.str) })).sort((a, b) => a.x - b.x);
+    const colOf = (x) => { let k = ''; heads.forEach((h) => { if (x >= h.x - 3) k = h.k; }); return k; };
+    const body = its.filter((i) => i.y > headY + 3);
+    const anchors = body.filter((i) => colOf(i.x) === 'contract' && /^\d{6,}$/.test(i.str.trim()));
+    const lines = corLines(body.filter((i) => /^items/.test(colOf(i.x))));
+    // Item lines sit in a block around their project's row: split blocks at the bigger gaps, give each to the nearest row.
+    const blocks = [];
+    lines.forEach((l) => { const b = blocks[blocks.length - 1]; if (b && l.y - b[b.length - 1].y < 12) b.push(l); else blocks.push([l]); });
+    const byRow = anchors.map(() => []);
+    blocks.forEach((b) => { const mid = (b[0].y + b[b.length - 1].y) / 2; let best = -1, d = 1e9; anchors.forEach((a, i) => { const dd = Math.abs(a.y - mid); if (dd < d) { d = dd; best = i; } }); if (best !== -1) byRow[best].push(...b.map((l) => l.text)); });
+    anchors.forEach((a, i) => {
+      const o = { contract: a.str.trim() };
+      body.filter((x) => Math.abs(x.y - a.y) < 3 && x !== a).forEach((x) => { const k = colOf(x.x); if (k && !/^items/.test(k)) o[k] = ((o[k] || '') + ' ' + x.str).trim(); });
+      const ik = heads.some((h) => h.k === 'items') ? 'items' : 'itemsTop';
+      o[ik] = byRow[i].join('\n');
+      rows.push(o);
+    });
+  });
+  return corFromRows(rows, 'Goodshuffle export (PDF)');
+}
 /* Add orders by uploading the Goodshuffle PDFs: each one is read on the phone, its trips become orders to confirm. */
 let COR_UP = null;
 function corUploadOpen() { COR_UP = { files: [] }; renderCorUp(); }
@@ -7724,7 +7833,16 @@ function renderCorUp() {
   setChrome('corup', 'Customer orders');
   const U = COR_UP;
   const n = U.files.reduce((a, f) => a + f.trips.filter((t) => t.on).length, 0);
+  const stateTag = (t) => (t.state === 'same' ? '<span class="corst">On the board</span>' : t.state === 'change' ? '<span class="corst ch">Changed · updates it</span>' : t.state === 'past' ? '<span class="corst">Past</span>' : '');
+  const rowCard = (f, fi) => `<section class="card corfile corlist">
+      <div class="corfhd"><span class="grow"><b>${esc(f.customer || f.contract)}</b><small class="muted">#${esc(f.contract)}${f.items ? ' · ' + f.items + ' item lines' : ''}${f.due > 0 ? ' · <span class="cordue">$' + f.due.toFixed(2) + ' due</span>' : ''}</small></span><button class="linkbtn" data-act="corupdrop" data-f="${fi}">Remove</button></div>
+      ${f.trips.map((t, ti) => `<div class="cortrip slim${t.on ? ' on' : ''}">
+        <button type="button" class="corchk" data-act="coruptoggle" data-f="${fi}" data-t="${ti}" aria-pressed="${t.on}" aria-label="Add this ${t.type === 'Pick-up' ? 'pick-up' : 'drop-off'}">${t.on ? icon('check') : ''}</button>
+        <div class="grow"><div class="corslimhd"><span class="cortype ${t.type === 'Pick-up' ? 'pu' : 'do'}">${t.type === 'Pick-up' ? 'Pick-up' : 'Drop-off'}</span>${stateTag(t)}</div>
+          <div class="corrow"><input type="date" data-cf="${fi}" data-t="${ti}" data-k="date" value="${esc(t.date)}" aria-label="Date"><input type="text" data-cf="${fi}" data-t="${ti}" data-k="time" value="${esc(t.time || '')}" placeholder="Time" aria-label="Time"></div></div></div>`).join('')}
+    </section>`;
   const fileCard = (f, fi) => {
+    if (f.list) return rowCard(f, fi);
     if (f.err) return `<section class="card corfile"><b>${esc(f.name)}</b><p class="muted" style="margin:4px 0 0">${esc(f.err)}</p><button class="linkbtn" data-act="corupdrop" data-f="${fi}">Remove</button></section>`;
     const allTruck = f.trips.length && f.trips.every((t) => t.look === 'truck');
     return `<section class="card corfile">
@@ -7740,9 +7858,10 @@ function renderCorUp() {
           <div class="corrow"><input type="date" data-cf="${fi}" data-t="${ti}" data-k="date" value="${esc(t.date)}" aria-label="Date"><input type="text" data-cf="${fi}" data-t="${ti}" data-k="time" value="${esc(t.time)}" placeholder="Time" aria-label="Time"></div></div></div>`).join('')}
     </section>`;
   };
-  app.innerHTML = `<div class="ltitle"><h1>Add customer orders</h1><div class="lsub">Upload the Goodshuffle pull sheet or receipt. The app reads the customer, the dates and the items.</div></div>
-    <label class="sbtn fill corpdf corupbtn">${icon('doc')}${U.files.length ? 'Add more PDFs' : 'Upload PDFs'}<input type="file" accept="application/pdf,.pdf" multiple class="corup-in" hidden></label>
+  app.innerHTML = `<div class="ltitle"><h1>Add customer orders</h1><div class="lsub">Upload the Goodshuffle project list export (Excel), or pull sheets and receipts. The app reads the customers, the dates and the items.</div></div>
+    <label class="sbtn fill corpdf corupbtn">${icon('doc')}${U.files.length ? 'Add more files' : 'Upload files'}<input type="file" accept="application/pdf,.pdf,.xlsx,.xls,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv" multiple class="corup-in" hidden></label>
     ${U.busy ? `<p class="muted center">${esc(U.busy)}</p>` : ''}
+    ${U.files.length > 3 ? `<div class="corbulk"><button class="linkbtn" data-act="corupall" data-on="1">Check all new</button><button class="linkbtn" data-act="corupall" data-on="0">Uncheck all</button></div>` : ''}
     ${U.files.map(fileCard).join('')}
     ${U.files.length ? `<button class="big" data-act="corupsave"${n ? '' : ' disabled'} style="margin-top:6px">${n ? 'Add ' + n + ' order' + (n === 1 ? '' : 's') : 'Check at least one'}</button>` : ''}
     <button class="linkbtn" data-act="coradd">Type one in instead</button>
@@ -7753,7 +7872,29 @@ function corUpKeep() {
   document.querySelectorAll('[data-cf]').forEach((el) => {
     const f = COR_UP.files[+el.dataset.cf];
     if (!f) return;
-    if (el.dataset.t != null) f.trips[+el.dataset.t][el.dataset.k] = el.value; else f[el.dataset.k] = el.value;
+    if (el.dataset.t != null) { const tr = f.trips[+el.dataset.t]; if (!(el.dataset.k === 'time' && tr.time == null && el.value === '')) tr[el.dataset.k] = el.value; } else f[el.dataset.k] = el.value;
+  });
+}
+/** Where an upload's trip stands against the board: new, already there (same date and time), or a change. */
+function corTripState(contract, t) {
+  const o = ((WT && WT.orders) || []).find((x) => x.contract === contract && x.type === t.type && !x.done);
+  if (!o) return t.date && t.date < wtToday() ? 'past' : 'new';
+  return o.dateKey === t.date && (t.time == null || (o.time || '') === (t.time || '')) ? 'same' : 'change';
+}
+function corUpAddList(list) {
+  list.forEach((f) => {
+    f.trips.forEach((t) => { t.state = corTripState(f.contract, t); t.on = t.state === 'new' || t.state === 'change'; });
+    // The same project from another export (e.g. one with return dates, one with times): merge what's missing.
+    const twin = COR_UP.files.find((x) => x.contract === f.contract && !x.err);
+    if (!twin) { COR_UP.files.push(f); return; }
+    f.trips.forEach((t) => {
+      const have = twin.trips.find((x) => x.type === t.type);
+      if (!have) twin.trips.push(t);
+      else if (have.time == null && t.time != null) have.time = t.time;
+    });
+    twin.trips.sort((a, b) => (a.type === 'Pick-up' ? 0 : 1) - (b.type === 'Pick-up' ? 0 : 1));
+    if (!twin.phone && f.phone) twin.phone = f.phone;
+    if (!twin.sheet || (twin.itemsWeak && f.sheet && !f.itemsWeak)) { twin.sheet = f.sheet; twin.items = f.items; twin.itemsWeak = f.itemsWeak; }
   });
 }
 async function corUpFiles(input) {
@@ -7766,7 +7907,19 @@ async function corUpFiles(input) {
     COR_UP.busy = 'Reading ' + (i + 1) + ' of ' + list.length + '…'; renderCorUp();
     const f = { name: file.name, file };
     try {
-      const r = corParsePdf(await pdfText(file));
+      if (/\.(xlsx|xls|csv)$/i.test(file.name) || /sheet|excel|csv/i.test(file.type)) {
+        const list = await corReadXlsx(file);
+        if (!list || !list.length) { f.err = 'No projects with logistics dates found. Export the Goodshuffle project list with Project ID, Client Name and Logistics Start/End Date.'; COR_UP.files.push(f); continue; }
+        corUpAddList(list);
+        continue;
+      }
+      const pages = await pdfText(file);
+      if (pages.some((pg) => pg.items.some((i) => /Project List Export/i.test(i.str)))) {
+        const list = corParseExportPdf(pages);
+        if (!list.length) f.err = 'No projects found in this export.'; else { corUpAddList(list); continue; }
+        COR_UP.files.push(f); continue;
+      }
+      const r = corParsePdf(pages);
       if (!r.kind) f.err = 'This isn’t a Goodshuffle pull sheet or receipt.';
       else {
         Object.assign(f, { kind: r.kind, contract: r.contract, customer: r.customer || (r.event || '').replace(/\s+-\s+.*$/, ''), phone: r.phone, event: r.event, sheet: r.sheet, items: r.sheet ? psCount(r.sheet) : 0 });
@@ -7795,7 +7948,17 @@ async function corUpSave(btn) {
   btn.disabled = true;
   let done = 0, last = null;
   try {
-    for (const { f, t } of jobs) {
+    const bulk = jobs.filter((j) => j.f.list);
+    if (bulk.length) {
+      btn.textContent = 'Saving ' + bulk.length + ' order' + (bulk.length === 1 ? '' : 's') + '…';
+      const r = await callT('addCustomerOrders', 180000, PIN, bulk.map(({ f, t }) => ({ type: t.type, customer: f.customer, contract: f.contract, phone: f.phone, date: t.date, time: t.time,
+        notes: f.due > 0 ? 'Balance due at pick-up: $' + f.due.toFixed(2) : '', items: f.sheet, itemsWeak: f.itemsWeak, by: SIGNED || ME || '' })));
+      if (!r.ok) throw new Error(r.message);
+      bulk.forEach(({ t }) => { t.on = false; });
+      done += (r.added || 0) + (r.updated || 0); last = r;
+      if (r.errors && r.errors.length) toast(r.message, true);
+    }
+    for (const { f, t } of jobs.filter((j) => !j.f.list)) {
       btn.textContent = 'Saving ' + (done + 1) + ' of ' + jobs.length + '…';
       const r = await callT('addCustomerOrder', 120000, PIN, { type: t.type, customer: f.customer, contract: f.contract, phone: f.phone, date: t.date, time: t.time,
         notes: [t.title, t.place].filter(Boolean).join(' · '), items: f.sheet, fileId: f.fileId || '', pdf: f.fileId || !f.file ? '' : await psFileB64(f.file), by: SIGNED || ME || '' });
@@ -7803,7 +7966,7 @@ async function corUpSave(btn) {
       if (r.fileId) f.fileId = r.fileId;
       t.on = false; done++; last = r;
     }
-    toast(done + ' customer order' + (done === 1 ? '' : 's') + ' added.');
+    if (!(last && last.errors && last.errors.length)) toast(last && last.added != null && !jobs.some((j) => !j.f.list) ? last.message : done + ' customer order' + (done === 1 ? '' : 's') + ' saved.');
     COR_UP = null;
     if (WT && last) WT.orders = last.orders;
     loadTasks();
@@ -9078,6 +9241,7 @@ const ACTIONS = {
   coruptoggle: (b) => { corUpKeep(); const tr = COR_UP.files[+b.dataset.f].trips[+b.dataset.t]; tr.on = !tr.on; renderCorUp(); },
   corupdrop: (b) => { corUpKeep(); COR_UP.files.splice(+b.dataset.f, 1); renderCorUp(); },
   corupsave: (b) => { corUpSave(b); },
+  corupall: (b) => { corUpKeep(); const on = b.dataset.on === '1'; COR_UP.files.forEach((f) => (f.trips || []).forEach((tr) => { tr.on = on && (!tr.state || tr.state === 'new' || tr.state === 'change'); })); renderCorUp(); },
   cortype: (b) => { corKeep(); COR_ADD.type = b.dataset.t; renderCorAdd(); },
   corsave: (b) => { corSave(b); },
   coropen: (b) => { corOpen(b.dataset.id); },
