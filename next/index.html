@@ -11,7 +11,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="../favicon-32.png" sizes="32x32">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
-<script>window.ACE_API = "https://script.google.com/macros/s/AKfycbyntfH-As7scfhvSp8JK3xskHSYJKeLmz3hUjyozvto7i8meIHAe_G4b-aiDARuTnEC/exec"; window.ACE_WEB = {"build":"fc1d182348","push":false,"channel":"next"};</script>
+<script>window.ACE_API = "https://script.google.com/macros/s/AKfycbyntfH-As7scfhvSp8JK3xskHSYJKeLmz3hUjyozvto7i8meIHAe_G4b-aiDARuTnEC/exec"; window.ACE_WEB = {"build":"7fb7fc8f7a","push":false,"channel":"next"};</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -679,6 +679,26 @@
     .sctime b { font-size: 22px; }
   }
   @media (max-width: 380px) { .shopseg button { font-size: 14px; gap: 5px; } .shoptile b { font-size: 22px; } .shopcard.cor { grid-template-columns: 62px minmax(0, 1fr) 14px; gap: 10px; } }
+  .jsmanage { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; border: 0; border-radius: 16px; padding: 14px 16px; margin: 0 0 16px; cursor: pointer;
+    background: var(--ink); color: var(--bg); font: inherit; }
+  .jsmanage .ic { width: 22px; height: 22px; flex: none; }
+  .jsmanage span { flex: 1; display: flex; flex-direction: column; }
+  .jsmanage b { font-size: 16px; } .jsmanage small { font-size: 13px; opacity: .75; }
+  .jmnav { position: sticky; top: var(--hh, 56px); z-index: 15; display: flex; gap: 6px; overflow-x: auto; padding: 8px 2px 10px; margin: 0 -2px 4px; background: var(--bg); scrollbar-width: none; }
+  .jmnav::-webkit-scrollbar { display: none; }
+  .jmnav .tchip { flex: none; }
+  .jmveh { padding-top: 12px; }
+  .jmvh { display: flex; align-items: center; gap: 8px; margin: 0 2px 10px; flex-wrap: wrap; }
+  .jmvh .ic { width: 18px; height: 18px; color: var(--vc, var(--ink)); }
+  .jmvh .muted { font-size: 13px; }
+  .jmchips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .jmchips .tchip { background: var(--fill); min-height: 36px; padding: 0 12px; }
+  .jmchips .tchip.on { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+  .jmbill { margin-top: 10px; display: flex; flex-direction: column; gap: 6px; }
+  .jmatt { width: auto; margin: 0 0 0 6px; padding: 0; min-height: 0; font-size: 13px; display: inline; }
+  .phvact { display: inline-flex; align-items: center; gap: 12px; }
+  .phdel { display: inline-flex; align-items: center; gap: 4px; border: 0; background: rgba(255,59,48,.85); color: #fff; border-radius: 999px; padding: 6px 12px; font-size: 13px; font-weight: 700; cursor: pointer; }
+  .phdel .ic { width: 14px; height: 14px; }
   .updbar { position: fixed; left: 12px; right: 12px; top: calc(env(safe-area-inset-top, 0px) + 60px); z-index: 300; display: flex; gap: 10px; align-items: center; max-width: 640px; margin: 0 auto;
     padding: 12px 12px 12px 16px; border-radius: 14px; background: #1f3864; color: #fff; font-size: 15px; box-shadow: 0 6px 24px rgba(0,0,0,.35); }
   .updbar span { flex: 1; }
@@ -2183,7 +2203,7 @@
 </nav>
 
 <script>
-const MGR_HASH = 'rU9Z241lsC0U';
+const MGR_HASH = 'bBOq-xqbESxW';
 const OPT = {
   work: ['Drop-off', 'Setup', 'Teardown', 'Pickup'],
   crewSize: ['1', '2', '3', '4', '5', '6+'],
@@ -7107,6 +7127,7 @@ function renderJobSum() {
   const pill = st === 'Completed' ? `<span class="pill Completed">${icon('check')}Done</span>` : st === 'Not Completed' ? '<span class="pill NotCompleted">Not done</span>' : st === 'Pending' ? '<span class="pill Pending">Report due</span>' : '';
   const trucks = [truck].concat(j.alsoOn || []).filter(Boolean);
   let h = `<div class="ltitle"><h1 class="jsh1">${esc(j.jobName || 'Job')}</h1><div class="lsub">${esc(kind)} · #${esc(j.contract || '')}${LAST_DATA ? ' · ' + esc(String(LAST_DATA.label || '')) : ''}</div></div>`;
+  if (MGR_PIN && (can('fixall') || can('fixown') || can('review'))) h += `<button class="jsmanage" data-act="jobmanage" data-key="${esc(j.shareKey || j.key)}" data-from="sum">${icon('pencil')}<span><b>Manage this job</b><small>Report, photos, crew, scoring, runbacks and delays</small></span>${icon('chevR', 'chev')}</button>`;
   // Details
   h += `<section class="card jssec"><div class="jshd"><span class="grow">${icon('truck')}${trucks.length ? esc(trucks.join(' + ')) : 'Details'}</span>${pill}</div>
     <div class="irows">${timesHtml(j)}${sparesHtml(j)}${docHtml(j)}${j.address ? mapsLink(j.address) : ''}</div>
@@ -9425,6 +9446,7 @@ const ACTIONS = {
   mgrrefresh: (el) => { loadManager(false, true); },
   fix: (el) => { loadFix(dayKeyFor(0)); },
   fixedit: (el) => { openEdit(el.dataset.key); },
+  jobmanage: async (el) => { try { await ensureMgr(); openJobManage(el.dataset.key, el.dataset.from || ''); } catch (e) { handleErr(e); } },
   repadd: async (el) => { try { await ensureMgr(); repAddSheet(el.dataset.key, el.dataset.kind, el.dataset.t); } catch (e) { handleErr(e); } },
   shedit: (el) => { const c = el.closest('.veh'); RETURN_TO = c ? c.dataset.name : null; openEdit(el.dataset.key, 'jobs'); },
   mgrnotdone: () => { renderNotDone(); },
