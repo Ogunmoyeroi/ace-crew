@@ -11,7 +11,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="../favicon-32.png" sizes="32x32">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
-<script>window.ACE_API = "https://script.google.com/macros/s/AKfycbyntfH-As7scfhvSp8JK3xskHSYJKeLmz3hUjyozvto7i8meIHAe_G4b-aiDARuTnEC/exec"; window.ACE_WEB = {"build":"4377bd47c9","push":false,"channel":"next"};</script>
+<script>window.ACE_API = "https://script.google.com/macros/s/AKfycbyntfH-As7scfhvSp8JK3xskHSYJKeLmz3hUjyozvto7i8meIHAe_G4b-aiDARuTnEC/exec"; window.ACE_WEB = {"build":"b614ec7e74","push":false,"channel":"next"};</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -30,6 +30,27 @@
     --s1: #0B0B0C; --s2: #A1A1A6;
     --side: #0B0B0C; --side-ink: #D1D1D6; --side-mute: #8E8E93;
     --num: "Space Grotesk", "Inter", -apple-system, "Segoe UI", sans-serif;
+    /* ---- UI refresh design tokens (step 1: defined, not used yet) ---- */
+    /* Type scale: size / line height */
+    --t-display: 700 32px/38px var(--num);
+    --t-title: 700 22px/28px "Inter", -apple-system, "Segoe UI", sans-serif;
+    --t-head: 600 17px/22px "Inter", -apple-system, "Segoe UI", sans-serif;
+    --t-body: 400 16px/22px "Inter", -apple-system, "Segoe UI", sans-serif;
+    --t-sub: 400 14px/19px "Inter", -apple-system, "Segoe UI", sans-serif;
+    --t-caption: 500 13px/17px "Inter", -apple-system, "Segoe UI", sans-serif;
+    --t-label: 600 12px/16px "Inter", -apple-system, "Segoe UI", sans-serif;
+    --t-label-track: 0.04em;
+    /* Spacing: 4-point scale */
+    --sp-1: 4px; --sp-2: 8px; --sp-3: 12px; --sp-4: 16px; --sp-5: 20px; --sp-6: 24px; --sp-8: 32px; --sp-10: 40px;
+    /* Corner radius */
+    --r-sm: 8px; --r-md: 12px; --r-lg: 16px; --r-xl: 24px; --r-pill: 999px;
+    /* Control sizes */
+    --ctl-h: 48px; --ctl-h-sm: 36px; --row-h: 52px; --tap: 44px;
+    /* Motion */
+    --dur-fast: 160ms; --dur-sheet: 280ms;
+    /* Focus ring, customer pick-up (CPU) and drop-off (CDO) tags */
+    --focus: #0B0B0C; --focus-ring: 0 0 0 2px var(--bg), 0 0 0 4px var(--focus);
+    --pickup: #1D3A6B; --pickup-soft: #E3EAF6; --dropoff: #6B4A12; --dropoff-soft: #F6EBD8;
   }
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) {
@@ -41,6 +62,7 @@
       --ok: #5DD47A; --ok-soft: rgba(48,209,88,0.16); --warn: #FFCC66; --warn-soft: rgba(255,179,0,0.16); --bad: #FF8A80; --bad-soft: rgba(255,69,58,0.18); --destructive: #FF453A;
       --bar: rgba(0,0,0,0.78); --tabbar: rgba(16,16,17,0.9); --hair: rgba(255,255,255,0.12); --pop: 0 12px 40px rgba(0,0,0,0.6); --shadow: 0 0 0 1px rgba(255,255,255,0.06);
       --side: #0B0B0C; --side-ink: #D1D1D6; --side-mute: #8E8E93;
+      --focus: #F5F5F7; --pickup: #9DB8E8; --pickup-soft: rgba(90,140,230,0.18); --dropoff: #E8C27A; --dropoff-soft: rgba(255,179,0,0.18);
     }
   }
   :root[data-theme="dark"] {
@@ -52,6 +74,7 @@
     --ok: #5DD47A; --ok-soft: rgba(48,209,88,0.16); --warn: #FFCC66; --warn-soft: rgba(255,179,0,0.16); --bad: #FF8A80; --bad-soft: rgba(255,69,58,0.18); --destructive: #FF453A;
     --bar: rgba(0,0,0,0.78); --tabbar: rgba(16,16,17,0.9); --hair: rgba(255,255,255,0.12); --pop: 0 12px 40px rgba(0,0,0,0.6); --shadow: 0 0 0 1px rgba(255,255,255,0.06);
     --side: #0B0B0C; --side-ink: #D1D1D6; --side-mute: #8E8E93;
+    --focus: #F5F5F7; --pickup: #9DB8E8; --pickup-soft: rgba(90,140,230,0.18); --dropoff: #E8C27A; --dropoff-soft: rgba(255,179,0,0.18);
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   /* Phones: no double-tap zoom (taps register right away), no font boost, and no iPhone zoom-in on text boxes. */
