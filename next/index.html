@@ -11,7 +11,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="../favicon-32.png" sizes="32x32">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
-<script>window.ACE_API = "https://script.google.com/macros/s/AKfycbyntfH-As7scfhvSp8JK3xskHSYJKeLmz3hUjyozvto7i8meIHAe_G4b-aiDARuTnEC/exec"; window.ACE_WEB = {"build":"b614ec7e74","push":false,"channel":"next"};</script>
+<script>window.ACE_API = "https://script.google.com/macros/s/AKfycbyntfH-As7scfhvSp8JK3xskHSYJKeLmz3hUjyozvto7i8meIHAe_G4b-aiDARuTnEC/exec"; window.ACE_WEB = {"build":"aac11dae58","push":false,"channel":"next"};</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -2240,6 +2240,157 @@
   @media (hover: hover) {
     .card button:not([disabled]), .big, .tchip, .sbtn, .namebtn, .linkbtn { cursor: pointer; }
   }
+  /* =================== Shared UI pieces (design refresh step 2). Used through the ui* helpers in js_ui. =================== */
+  .ui-field { display: flex; flex-direction: column; gap: 6px; margin: 0 0 var(--sp-4); min-width: 0; }
+  .ui-lbl { font: var(--t-sub); font-weight: 600; color: var(--ink2); }
+  .ui-ctl { position: relative; display: flex; align-items: center; min-height: var(--ctl-h); background: var(--card2); border: 1px solid var(--line); border-radius: var(--r-md);
+    transition: border-color var(--dur-fast) var(--ease), box-shadow var(--dur-fast) var(--ease); }
+  .ui-ctl > select, .ui-ctl > input, .ui-ctl > textarea { flex: 1; min-width: 0; width: 100%; height: auto; min-height: calc(var(--ctl-h) - 2px); margin: 0; padding: 0 var(--sp-3);
+    border: 0; border-radius: inherit; background: transparent; box-shadow: none; color: var(--ink); font: var(--t-body); letter-spacing: -0.01em; -webkit-appearance: none; appearance: none; }
+  .ui-ctl > select { background-image: none; padding-right: 40px; cursor: pointer; text-overflow: ellipsis; }
+  .ui-ctl > textarea { padding: 12px var(--sp-3); min-height: calc(22px * 3 + 26px); resize: none; overflow-y: auto; }
+  .ui-ctl > select:focus, .ui-ctl > input:focus, .ui-ctl > textarea:focus { outline: none; border: 0; box-shadow: none; }
+  .ui-ctl > input::placeholder, .ui-ctl > textarea::placeholder { color: var(--muted); opacity: 1; }
+  .ui-sel.noval > select { color: var(--muted); }
+  .ui-sel.noval > select option { color: var(--ink); }
+  .ui-chev { position: absolute; right: var(--sp-3); top: 50%; width: 16px; height: 16px; margin-top: -8px; color: var(--muted); pointer-events: none; display: inline-flex; }
+  .ui-chev .ic { width: 16px; height: 16px; }
+  .ui-ctl:focus-within { border-color: var(--ink); }
+  .ui-ctl:has(:focus-visible) { box-shadow: var(--focus-ring); }
+  @media (hover: hover) { .ui-field:not(.dis):not(.err) .ui-ctl:hover:not(:focus-within) { border-color: color-mix(in srgb, var(--ink2) 40%, var(--line)); } }
+  .ui-field.err .ui-ctl { border-color: var(--bad); }
+  .ui-field.dis .ui-ctl { opacity: .5; }
+  .ui-field.dis select, .ui-field.dis input, .ui-field.dis textarea { cursor: not-allowed; }
+  .ui-hint { margin: 0; font: var(--t-sub); color: var(--muted); display: flex; gap: 6px; align-items: flex-start; }
+  .ui-hint.err { color: var(--bad); }
+  .ui-hint .ic { width: 16px; height: 16px; margin-top: 1px; flex: none; }
+  .ui-field.sm { margin: 0; gap: 4px; }
+  .ui-field.sm .ui-ctl { min-height: var(--ctl-h-sm); }
+  .ui-field.sm .ui-ctl > select, .ui-field.sm .ui-ctl > input { min-height: calc(var(--ctl-h-sm) - 2px); font-size: 14px; padding-left: 10px; }
+  .ui-field.sm .ui-ctl > select { padding-right: 34px; }
+  .ui-field.sm .ui-chev { right: 10px; }
+  @media (pointer: coarse) { .ui-field.sm .ui-ctl > select, .ui-field.sm .ui-ctl > input { font-size: 16px; } }
+  .ui-spin { width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--line); border-top-color: var(--ink2); animation: uispin .8s linear infinite; }
+  @keyframes uispin { to { transform: rotate(360deg); } }
+
+  .ui-btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--sp-2); min-height: var(--ctl-h); padding: 0 var(--sp-5); margin: 0;
+    border: 0; border-radius: var(--r-md); font: var(--t-body); font-weight: 600; letter-spacing: -0.01em; white-space: nowrap; cursor: pointer; text-decoration: none;
+    transition: background var(--dur-fast) var(--ease), opacity var(--dur-fast) var(--ease), transform var(--dur-fast) var(--ease); }
+  .ui-btn .ic { width: 16px; height: 16px; }
+  .ui-btn.primary { background: var(--accent); color: var(--accent-ink); }
+  .ui-btn.secondary { background: var(--fill); color: var(--ink); }
+  .ui-btn.text { background: transparent; color: var(--ink); padding: 0 var(--sp-2); text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 4px; }
+  .ui-btn.danger { background: transparent; color: var(--destructive); padding: 0 var(--sp-2); }
+  .ui-btn.danger.fill { background: var(--destructive); color: #fff; padding: 0 var(--sp-5); }
+  .ui-btn.sm { min-height: var(--ctl-h-sm); padding: 0 var(--sp-3); font-size: 14px; border-radius: 10px; }
+  .ui-btn.text.sm, .ui-btn.danger.sm { padding: 0 var(--sp-1); }
+  .ui-btn.icononly { padding: 0; width: var(--ctl-h); }
+  .ui-btn.icononly.sm { width: var(--ctl-h-sm); }
+  .ui-btn.full { display: flex; width: 100%; }
+  .ui-btn:active:not([disabled]) { transform: scale(.98); }
+  @media (hover: hover) { .ui-btn.primary:hover:not([disabled]) { opacity: .88; } .ui-btn.secondary:hover:not([disabled]) { background: color-mix(in srgb, var(--fill) 70%, var(--ink) 8%); } }
+  .ui-btn[disabled] { opacity: .45; cursor: not-allowed; }
+  .ui-btn:focus-visible, .ui-chip:focus-visible, .ui-seg button:focus-visible, .ui-switch:focus-visible, .ui-row.tap:focus-visible, .ui-mi:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+
+  .ui-tag { display: inline-flex; align-items: center; height: 24px; padding: 0 var(--sp-2); border-radius: var(--r-sm); font: var(--t-label); letter-spacing: var(--t-label-track); text-transform: uppercase; white-space: nowrap;
+    background: var(--fill); color: var(--ink2); }
+  .ui-tag.ok { background: var(--ok-soft); color: var(--ok); } .ui-tag.warn { background: var(--warn-soft); color: var(--warn); } .ui-tag.bad { background: var(--bad-soft); color: var(--bad); }
+  .ui-tag.pickup { background: var(--pickup-soft); color: var(--pickup); } .ui-tag.dropoff { background: var(--dropoff-soft); color: var(--dropoff); }
+
+  .ui-chips { display: flex; gap: var(--sp-2); overflow-x: auto; padding: 2px 2px var(--sp-1); margin: 0 0 var(--sp-3); scrollbar-width: none; -webkit-overflow-scrolling: touch; scroll-snap-type: x proximity; }
+  .ui-chips::-webkit-scrollbar { display: none; }
+  .ui-chip { flex: none; scroll-snap-align: start; display: inline-flex; align-items: center; gap: 6px; height: var(--ctl-h-sm); padding: 0 14px; border-radius: var(--r-pill); border: 1px solid var(--line);
+    background: transparent; color: var(--ink); font: var(--t-sub); font-weight: 600; cursor: pointer; white-space: nowrap; }
+  .ui-chip em { font-style: normal; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .ui-chip.on { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+  .ui-chip.on em { color: inherit; opacity: .6; }
+
+  .ui-seg { display: flex; background: var(--fill); border-radius: var(--r-md); padding: 2px; gap: 2px; }
+  .ui-seg button { flex: 1; min-height: 32px; border: 0; background: none; border-radius: 10px; color: var(--ink); font: var(--t-sub); font-weight: 500; cursor: pointer; }
+  .ui-seg button.on { background: var(--seg-on); font-weight: 600; box-shadow: 0 1px 3px rgba(0,0,0,0.14); }
+
+  .ui-switch { width: 51px; height: 31px; border-radius: 16px; border: 0; background: var(--fill); position: relative; padding: 0; flex: none; cursor: pointer; transition: background .2s var(--ease); }
+  .ui-switch::after { content: ''; position: absolute; top: 2px; left: 2px; width: 27px; height: 27px; border-radius: 50%; background: #fff; box-shadow: 0 2px 4px rgba(0,0,0,0.25); transition: transform .25s var(--ease); }
+  .ui-switch[aria-checked="true"] { background: var(--ok); }
+  .ui-switch[aria-checked="true"]::after { transform: translateX(20px); }
+  .ui-switch[disabled] { opacity: .45; cursor: not-allowed; }
+
+  .ui-empty { display: flex; flex-direction: column; align-items: center; text-align: center; gap: var(--sp-2); padding: var(--sp-8) var(--sp-4); max-width: 420px; margin: 0 auto; }
+  .ui-empty-ic { width: 56px; height: 56px; border-radius: 50%; background: var(--fill); color: var(--muted); display: inline-flex; align-items: center; justify-content: center; margin-bottom: var(--sp-1); }
+  .ui-empty-ic .ic { width: 28px; height: 28px; }
+  .ui-empty.good .ui-empty-ic { background: var(--ok-soft); color: var(--ok); }
+  .ui-empty.bad .ui-empty-ic { background: var(--bad-soft); color: var(--bad); }
+  .ui-empty p { margin: 0; font: var(--t-head); color: var(--ink); }
+  .ui-empty small { font: var(--t-sub); color: var(--muted); }
+  .ui-empty .ui-btn { margin-top: var(--sp-3); }
+
+  .ui-skels { display: flex; flex-direction: column; gap: var(--sp-3); }
+  .ui-skel { background: var(--card); border-radius: var(--r-lg); box-shadow: var(--shadow); padding: var(--sp-4); display: flex; flex-direction: column; gap: 10px; }
+  .ui-skel i { display: block; height: 12px; border-radius: 6px; background: linear-gradient(90deg, var(--card2) 0%, var(--fill) 50%, var(--card2) 100%); background-size: 200% 100%; animation: uishimmer 1.2s ease-in-out infinite; }
+  .ui-skel i:first-child { height: 16px; }
+  @keyframes uishimmer { from { background-position: 100% 0; } to { background-position: -100% 0; } }
+
+  .ui-group { margin: 0 0 var(--sp-6); }
+  .ui-group-lbl { margin: 0 0 var(--sp-2) var(--sp-4); font: var(--t-label); letter-spacing: var(--t-label-track); text-transform: uppercase; color: var(--muted); }
+  .ui-rows { background: var(--card); border-radius: var(--r-lg); box-shadow: var(--shadow); overflow: hidden; }
+  .ui-row { position: relative; display: flex; align-items: center; gap: var(--sp-3); min-height: var(--row-h); padding: 10px var(--sp-4); width: 100%; margin: 0; border: 0; background: none;
+    color: var(--ink); text-align: left; font: inherit; }
+  .ui-row + .ui-row::before { content: ''; position: absolute; top: 0; right: 0; left: var(--sp-4); border-top: 0.5px solid var(--line); }
+  .ui-row.hasic + .ui-row.hasic::before { left: calc(var(--sp-4) + 32px); }
+  .ui-row-ic { width: 20px; height: 20px; flex: none; color: var(--ink2); display: inline-flex; }
+  .ui-row-ic .ic { width: 20px; height: 20px; }
+  .ui-row-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+  .ui-row-txt b { font: var(--t-head); font-weight: 500; }
+  .ui-row-txt small { font: var(--t-sub); color: var(--muted); }
+  .ui-row-val { color: var(--muted); font: var(--t-sub); white-space: nowrap; }
+  .ui-row-chev { color: var(--faint); display: inline-flex; } .ui-row-chev .ic { width: 16px; height: 16px; }
+  .ui-row-ctl { flex: none; display: flex; align-items: center; max-width: 55%; }
+  .ui-row-ctl .ui-field { min-width: 140px; }
+  .ui-row.stack { flex-wrap: wrap; }
+  .ui-row.stack .ui-row-ctl { flex-basis: 100%; max-width: none; padding-left: 32px; }
+  .ui-row.stack .ui-row-ctl .ui-seg { flex: 1; }
+  .ui-row.tap { cursor: pointer; }
+  @media (hover: hover) { .ui-row.tap:hover { background: var(--card2); } }
+  .ui-row.tap:active { background: var(--card2); }
+  .ui-row.danger .ui-row-txt b { color: var(--destructive); font-weight: 600; }
+  .ui-group-note { margin: var(--sp-2) var(--sp-4) 0; font: var(--t-caption); font-weight: 400; color: var(--muted); }
+
+  .ui-menu { position: fixed; inset: 0; z-index: 90; pointer-events: none; }
+  .ui-menu-panel { position: fixed; pointer-events: auto; background: var(--card); border-radius: var(--r-lg); box-shadow: var(--pop), var(--shadow); padding: var(--sp-2); min-width: 200px; max-width: min(320px, calc(100vw - 16px));
+    max-height: 70vh; overflow-y: auto; opacity: 0; transform: translateY(-4px) scale(.98); transform-origin: top right; transition: opacity var(--dur-fast) var(--ease), transform var(--dur-fast) var(--ease); }
+  .ui-menu.show .ui-menu-panel { opacity: 1; transform: none; }
+  .ui-mi { display: flex; align-items: center; gap: var(--sp-3); width: 100%; min-height: var(--tap); padding: 0 var(--sp-3); border: 0; border-radius: 10px; background: none; color: var(--ink);
+    font: var(--t-body); text-align: left; cursor: pointer; }
+  .ui-mi .ic { width: 18px; height: 18px; color: var(--ink2); }
+  @media (hover: hover) { .ui-mi:hover:not([disabled]) { background: var(--card2); } }
+  .ui-mi:focus-visible { background: var(--card2); }
+  .ui-mi[disabled] { opacity: .4; cursor: not-allowed; }
+  .ui-mi.danger, .ui-mi.danger .ic { color: var(--destructive); }
+  .ui-menu-sep { height: 0.5px; background: var(--line); margin: 6px var(--sp-2); }
+  .ui-menu-title { padding: var(--sp-2) var(--sp-3) var(--sp-3); font: var(--t-caption); color: var(--muted); text-align: center; }
+  .ui-menu.uisheet .ui-menu-scrim { position: fixed; inset: 0; background: rgba(0,0,0,.38); pointer-events: auto; opacity: 0; transition: opacity var(--dur-sheet) var(--ease); }
+  .ui-menu.uisheet.show .ui-menu-scrim { opacity: 1; }
+  .ui-menu.uisheet .ui-menu-panel { left: 8px; right: 8px; bottom: 8px; top: auto; max-width: none; border-radius: var(--r-xl); padding: var(--sp-2) var(--sp-2) calc(var(--sp-2) + env(safe-area-inset-bottom));
+    transform: translateY(110%); opacity: 1; transition: transform var(--dur-sheet) var(--ease); }
+  .ui-menu.uisheet.show .ui-menu-panel { transform: none; }
+  .ui-menu.uisheet .ui-mi { min-height: var(--row-h); justify-content: flex-start; }
+  .ui-menu.uisheet .ui-mi.cancel { justify-content: center; font-weight: 600; margin-top: var(--sp-2); background: var(--fill); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ui-btn, .ui-ctl, .ui-switch, .ui-switch::after, .ui-menu-panel, .ui-menu-scrim { transition: none !important; }
+    .ui-skel i, .ui-spin { animation: none; }
+  }
+
+  /* Design pieces preview screen */
+  .uik { display: flex; flex-direction: column; }
+  .uik-sec { margin: 0 0 var(--sp-8); }
+  .uik-sec h2 { font: var(--t-title); margin: 0 0 var(--sp-1); }
+  .uik-sub { margin: 0 0 var(--sp-4); font: var(--t-sub); color: var(--muted); }
+  .uik-row { display: flex; flex-wrap: wrap; gap: var(--sp-2); align-items: center; margin: 0 0 var(--sp-3); }
+  .uik-grid { display: grid; grid-template-columns: 1fr; gap: 0 var(--sp-4); }
+  .uik-grid.wide { gap: var(--sp-3); }
+  .uik-grid.wide .card { margin: 0; padding: 0; }
+  @media (min-width: 600px) { .uik-grid { grid-template-columns: 1fr 1fr; } }
 </style>
 
 </head>
@@ -2278,7 +2429,7 @@
 </nav>
 
 <script>
-const MGR_HASH = 'bBOq-xqbESxW';
+const MGR_HASH = 'uQfxahvamFSq';
 const OPT = {
   work: ['Drop-off', 'Setup', 'Teardown', 'Pickup'],
   crewSize: ['1', '2', '3', '4', '5', '6+'],
@@ -2389,6 +2540,9 @@ const ICON_PATHS = {
   auto: '<circle cx="12" cy="12" r="9"/><path d="M12 3v18" /><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/>',
   search: '<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>',
   inbox: '<path d="M3 13h5l1.5 3h5L16 13h5"/><path d="M5 5h14l2 8v6H3v-6z"/>',
+  chevD: '<path d="M6 9l6 6 6-6"/>',
+  more: '<circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/>',
+  trash: '<path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 002 2h6a2 2 0 002-2l1-12M9 7V4h6v3"/>',
   info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>',
 };
 function icon(name, cls, fill) {
@@ -2502,9 +2656,9 @@ function goUp() {
 function setChrome(view, title) {
   try { markOpenForm(view); } catch (e) {}
   if (view !== 'list' && view !== 'pin') armBack();
-  const pushed = view === 'pullsheet' || view === 'jobsum' || view === 'sign' || view === 'corder' || view === 'coradd' || view === 'corup' || view === 'corall' || view === 'corsign' || view === 'psadd' || view === 'form' || view === 'truck' || view === 'runback' || view === 'rbadd' || view === 'checkout' || view === 'mgrnotdone' || view === 'mgrfix' || view === 'mgrreview' || view === 'mgraccounts' || view === 'mgrcheckouts' || view === 'mgrdamage' || view === 'mgrmedia' || view === 'mgrrb' || view === 'mgrmaps' || view === 'mgrpart' || view === 'mgrrep' || view === 'profile' || view === 'mgrcrew' || view === 'mgrcrewp' || view === 'mgrmoney';
+  const pushed = view === 'pullsheet' || view === 'jobsum' || view === 'sign' || view === 'corder' || view === 'coradd' || view === 'corup' || view === 'corall' || view === 'corsign' || view === 'psadd' || view === 'form' || view === 'truck' || view === 'runback' || view === 'rbadd' || view === 'checkout' || view === 'mgrnotdone' || view === 'mgrfix' || view === 'mgrreview' || view === 'mgraccounts' || view === 'mgrcheckouts' || view === 'mgrdamage' || view === 'mgrmedia' || view === 'mgrrb' || view === 'mgrmaps' || view === 'mgrpart' || view === 'mgrrep' || view === 'profile' || view === 'mgrcrew' || view === 'mgrcrewp' || view === 'mgrmoney' || view === 'uikit';
   const bl = $('#backLbl');
-  if (bl) bl.textContent = (view === 'mgrfix' || view === 'mgrreview' || view === 'mgraccounts' || view === 'mgrnotdone' || view === 'mgrcheckouts' || view === 'mgrdamage' || view === 'mgrmedia' || view === 'mgrrb' || view === 'mgrpart' || view === 'mgrmaps' || view === 'mgrcrew') ? (fixOnly() ? 'Today' : 'Operations') : view === 'mgrcrewp' ? 'Crew' : /^cor(der|add|up|sign|all)$/.test(view) ? 'Shop' : view === 'mgrmoney' ? (can('sales') ? 'Owner' : 'Operations') : (EDIT && view === 'form') ? (EDIT.from === 'review' ? 'Review' : EDIT.from === 'rep' ? 'Job report' : EDIT.from === 'dash' ? 'Manager' : EDIT.from === 'jobs' ? 'Today' : 'Fix reports') : 'Today';
+  if (bl) bl.textContent = (view === 'mgrfix' || view === 'mgrreview' || view === 'mgraccounts' || view === 'mgrnotdone' || view === 'mgrcheckouts' || view === 'mgrdamage' || view === 'mgrmedia' || view === 'mgrrb' || view === 'mgrpart' || view === 'mgrmaps' || view === 'mgrcrew') ? (fixOnly() ? 'Today' : 'Operations') : view === 'mgrcrewp' ? 'Crew' : view === 'uikit' ? 'Settings' : /^cor(der|add|up|sign|all)$/.test(view) ? 'Shop' : view === 'mgrmoney' ? (can('sales') ? 'Owner' : 'Operations') : (EDIT && view === 'form') ? (EDIT.from === 'review' ? 'Review' : EDIT.from === 'rep' ? 'Job report' : EDIT.from === 'dash' ? 'Manager' : EDIT.from === 'jobs' ? 'Today' : 'Fix reports') : 'Today';
   const tabs = ['list', 'calendar', 'tasks', 'scores', 'manager', 'mgrlogin', 'settings', 'me', 'mgrassist'].indexOf(view) !== -1;
   $('#topbar').classList.toggle('pushed', pushed);
   $('#htitle').textContent = pushed ? (title || '') : '';
@@ -9809,6 +9963,7 @@ const ACTIONS = {
       if ((VIEW === 'pullsheet' || VIEW === 'psadd' || VIEW === 'sign') && SUM_KEY) { CS = null; openJobSum(SUM_KEY); return; }
       if (VIEW === 'sign') CS = null;
       if (VIEW === 'jobsum') SUM_KEY = null;
+      if (VIEW === 'uikit') { ACTIONS.settings(); return; }
       if (VIEW === 'profile') { profBack(); return; }
       if (VIEW === 'mgrrep') { repBack(); return; }
       if (VIEW === 'mgrcrewp') { loadCrew(); return; }
@@ -10277,6 +10432,299 @@ async function bootSignIn() {
 if (PIN) { if (!resumeAfterCamera()) loadJobs(); } else bootSignIn();
 setTimeout(renewKeep, 8000); // after the first screen is up
 setTimeout(() => { if (PIN) hostKeep(); }, 4000); // phones signed in before the home-screen app kept a copy
+
+/* ---------- Shared UI pieces (design refresh, step 2) ----------
+   Screens build controls with these helpers instead of writing markup by hand, so every
+   dropdown, field, button, empty screen and settings row looks and behaves the same.
+   uiSelect, uiField, uiBtn, uiMenu, uiEmpty, uiSkel, uiTag, uiChips, uiGroup, uiRow, uiSwitch, uiSeg. */
+let UI_N = 0;
+function uiId(p) { UI_N += 1; return (p || 'ui') + '-' + UI_N; }
+function uiAttrs(o) {
+  return Object.keys(o || {}).filter((k) => o[k] != null && o[k] !== false)
+    .map((k) => (o[k] === true ? k : k + '="' + esc(String(o[k])) + '"')).join(' ');
+}
+function uiHint(id, o) {
+  if (o.error) return `<p class="ui-hint err" id="${id}">${icon('alert')}<span>${esc(o.error)}</span></p>`;
+  if (o.hint) return `<p class="ui-hint" id="${id}">${esc(o.hint)}</p>`;
+  return '';
+}
+function uiFieldCls(o, extra) {
+  return 'ui-field' + (o.size === 'sm' ? ' sm' : '') + (o.error ? ' err' : '') + (o.disabled || o.loading ? ' dis' : '') + (extra ? ' ' + extra : '');
+}
+
+/* Select: the phone's own picker underneath, ACE look on top.
+   o = { id, label, options: [{ value, label, disabled }] or ['A', 'B'], value, placeholder, hint, error, disabled, loading, size: 'sm', aria, attrs } */
+function uiSelect(o) {
+  o = o || {};
+  const id = o.id || uiId('sel');
+  const hid = id + '-hint';
+  const opts = (o.options || []).map((x) => (x && typeof x === 'object' ? x : { value: x, label: x }));
+  const has = o.value != null && o.value !== '' && opts.some((x) => String(x.value) === String(o.value));
+  const off = o.disabled || o.loading;
+  const a = { id: id, disabled: !!off, 'aria-describedby': o.hint || o.error ? hid : null, 'aria-invalid': o.error ? 'true' : null, 'aria-label': o.label ? null : (o.aria || o.placeholder || null) };
+  return `<div class="${uiFieldCls(o, 'ui-selfield')}">${o.label ? `<label class="ui-lbl" for="${id}">${esc(o.label)}</label>` : ''}
+    <div class="ui-ctl ui-sel${has ? '' : ' noval'}"><select ${uiAttrs(a)} ${uiAttrs(o.attrs)}>${o.placeholder ? `<option value=""${has ? '' : ' selected'} disabled>${esc(o.placeholder)}</option>` : ''}${opts.map((x) => `<option value="${esc(String(x.value))}"${has && String(x.value) === String(o.value) ? ' selected' : ''}${x.disabled ? ' disabled' : ''}>${esc(String(x.label))}</option>`).join('')}</select>
+    <span class="ui-chev" aria-hidden="true">${o.loading ? '<span class="ui-spin"></span>' : icon('chevD')}</span></div>${uiHint(hid, o)}</div>`;
+}
+
+/* Text field or text area, same frame as the select.
+   o = { id, label, type, value, placeholder, hint, error, disabled, inputmode, multiline, maxlength, size, attrs } */
+function uiField(o) {
+  o = o || {};
+  const id = o.id || uiId('fld');
+  const hid = id + '-hint';
+  const a = { id: id, placeholder: o.placeholder || null, disabled: !!o.disabled, maxlength: o.maxlength || null, inputmode: o.inputmode || null,
+    autocomplete: o.autocomplete || null, 'aria-describedby': o.hint || o.error ? hid : null, 'aria-invalid': o.error ? 'true' : null, 'aria-label': o.label ? null : (o.aria || null) };
+  const ctl = o.multiline
+    ? `<textarea class="ui-ta" rows="3" ${uiAttrs(a)} ${uiAttrs(o.attrs)}>${esc(o.value || '')}</textarea>`
+    : `<input type="${esc(o.type || 'text')}" value="${esc(o.value == null ? '' : String(o.value))}" ${uiAttrs(a)} ${uiAttrs(o.attrs)}>`;
+  return `<div class="${uiFieldCls(o)}">${o.label ? `<label class="ui-lbl" for="${id}">${esc(o.label)}</label>` : ''}<div class="ui-ctl${o.multiline ? ' multi' : ''}">${ctl}</div>${uiHint(hid, o)}</div>`;
+}
+/* Mark a field bad (or clear it) after the screen is drawn, e.g. on submit. Focuses the first bad one. */
+function uiSetError(id, msg) {
+  const el = document.getElementById(id);
+  const f = el && el.closest('.ui-field');
+  if (!f) return;
+  const hid = id + '-hint';
+  let h = document.getElementById(hid);
+  f.classList.toggle('err', !!msg);
+  if (msg) {
+    if (!h) { h = document.createElement('p'); h.id = hid; f.appendChild(h); }
+    h.className = 'ui-hint err';
+    h.innerHTML = icon('alert') + '<span>' + esc(msg) + '</span>';
+    el.setAttribute('aria-invalid', 'true');
+    el.setAttribute('aria-describedby', hid);
+  } else {
+    if (h && h.classList.contains('err')) h.remove();
+    el.removeAttribute('aria-invalid');
+  }
+}
+
+/* Buttons: four kinds only. o = { kind: 'primary'|'secondary'|'text'|'danger', size: 'sm', icon, act, disabled, full, type, attrs } */
+function uiBtn(label, o) {
+  o = o || {};
+  const cls = 'ui-btn ' + (o.kind || 'secondary') + (o.size === 'sm' ? ' sm' : '') + (o.full ? ' full' : '') + (label ? '' : ' icononly');
+  const a = { type: o.type || 'button', 'data-act': o.act || null, disabled: !!o.disabled, 'aria-label': label ? null : (o.aria || null) };
+  return `<button class="${cls}" ${uiAttrs(a)} ${uiAttrs(o.attrs)}>${o.icon ? icon(o.icon) : ''}${label ? `<span>${esc(label)}</span>` : ''}</button>`;
+}
+
+/* Status tag. kind: ok | warn | bad | pickup | dropoff | neutral */
+function uiTag(kind, text) { return `<span class="ui-tag ${esc(kind || 'neutral')}">${esc(text)}</span>`; }
+
+/* Filter chips in one row that scrolls sideways. items = [{ value, label, count }] */
+function uiChips(items, current, act, label) {
+  return `<div class="ui-chips" role="group"${label ? ` aria-label="${esc(label)}"` : ''}>${items.map((x) => { const on = String(x.value) === String(current); return `<button type="button" class="ui-chip${on ? ' on' : ''}" data-act="${esc(act)}" data-v="${esc(String(x.value))}" aria-pressed="${on}">${esc(x.label)}${x.count != null ? ` <em>${esc(String(x.count))}</em>` : ''}</button>`; }).join('')}</div>`;
+}
+
+/* Segmented control for 2-4 choices. */
+function uiSeg(items, current, act, label) {
+  return `<div class="ui-seg" role="radiogroup"${label ? ` aria-label="${esc(label)}"` : ''}>${items.map((x) => { const on = String(x.value) === String(current); return `<button type="button" role="radio" aria-checked="${on}" class="${on ? 'on' : ''}" data-act="${esc(act)}" data-v="${esc(String(x.value))}">${esc(x.label)}</button>`; }).join('')}</div>`;
+}
+
+/* On/off switch. o = { id, on, act, label, disabled, attrs } */
+function uiSwitch(o) {
+  o = o || {};
+  return `<button type="button" class="ui-switch" role="switch" aria-checked="${!!o.on}" ${uiAttrs({ id: o.id || null, 'data-act': o.act || null, 'aria-label': o.label || null, disabled: !!o.disabled })} ${uiAttrs(o.attrs)}></button>`;
+}
+
+/* Empty, no-signal and error screens. o = { icon, text, sub, action: { label, act, kind } } */
+function uiEmpty(o) {
+  o = o || {};
+  const tone = o.tone ? ' ' + o.tone : '';
+  return `<div class="ui-empty${tone}" role="status"><span class="ui-empty-ic">${icon(o.icon || 'inbox')}</span><p>${esc(o.text || '')}</p>${o.sub ? `<small>${esc(o.sub)}</small>` : ''}${o.action ? uiBtn(o.action.label, { kind: o.action.kind || 'secondary', act: o.action.act, icon: o.action.icon, attrs: o.action.attrs }) : ''}</div>`;
+}
+
+/* Gray placeholder cards while a list loads. */
+function uiSkel(n) {
+  let h = '<div class="ui-skels" aria-busy="true" aria-label="Loading">';
+  for (let i = 0; i < (n || 3); i++) h += '<div class="ui-skel"><i style="width:38%"></i><i style="width:72%"></i><i style="width:54%"></i></div>';
+  return h + '</div>';
+}
+
+/* Settings-style grouped list. rows = uiRow(...) strings */
+function uiGroup(label, rows, note) {
+  return `<section class="ui-group">${label ? `<h3 class="ui-group-lbl">${esc(label)}</h3>` : ''}<div class="ui-rows">${rows.join('')}</div>${note ? `<p class="ui-group-note">${esc(note)}</p>` : ''}</section>`;
+}
+/* o = { icon, title, desc, control (html), value, act, danger, attrs } — with act and no control the whole row is a button with a chevron. */
+function uiRow(o) {
+  o = o || {};
+  const txt = `<span class="ui-row-txt"><b>${esc(o.title || '')}</b>${o.desc ? `<small>${esc(o.desc)}</small>` : ''}</span>`;
+  const ic = o.icon ? `<span class="ui-row-ic">${icon(o.icon)}</span>` : '';
+  if (o.act && !o.control) {
+    return `<button type="button" class="ui-row tap${o.danger ? ' danger' : ''}${o.icon ? ' hasic' : ''}" data-act="${esc(o.act)}" ${uiAttrs(o.attrs)}>${ic}${txt}${o.value != null ? `<span class="ui-row-val">${esc(String(o.value))}</span>` : ''}${o.danger ? '' : `<span class="ui-row-chev" aria-hidden="true">${icon('chevR')}</span>`}</button>`;
+  }
+  return `<div class="ui-row${o.icon ? ' hasic' : ''}${o.stack ? ' stack' : ''}" ${uiAttrs(o.attrs)}>${ic}${txt}${o.control ? `<span class="ui-row-ctl">${o.control}</span>` : ''}</div>`;
+}
+
+/* Action menu: a popover by its button on wider screens, a bottom sheet on phones.
+   items = [{ label, icon, run: fn, danger, disabled }]. Destructive items go last, under a divider. */
+let UI_MENU = null;
+function uiMenuClose(refocus) {
+  if (!UI_MENU) return;
+  const m = UI_MENU;
+  UI_MENU = null;
+  m.el.classList.remove('show');
+  m.anchor.setAttribute('aria-expanded', 'false');
+  document.removeEventListener('keydown', m.key, true);
+  document.removeEventListener('pointerdown', m.out, true);
+  window.removeEventListener('resize', m.close);
+  setTimeout(() => m.el.remove(), 200);
+  if (refocus !== false) { try { m.anchor.focus({ preventScroll: true }); } catch (e) {} }
+}
+function uiMenu(anchor, items, opts) {
+  opts = opts || {};
+  if (UI_MENU && UI_MENU.anchor === anchor) { uiMenuClose(); return; }
+  uiMenuClose(false);
+  const sheet = window.matchMedia('(max-width: 599px)').matches;
+  const all = items.filter((i) => !i.danger).concat(items.filter((i) => i.danger));
+  const firstDanger = all.findIndex((i) => i.danger);
+  const id = uiId('menu');
+  const el = document.createElement('div');
+  el.className = 'ui-menu' + (sheet ? ' uisheet' : '');
+  el.innerHTML = `${sheet ? '<div class="ui-menu-scrim"></div>' : ''}<div class="ui-menu-panel" role="menu" id="${id}" aria-label="${esc(opts.label || 'Actions')}">${sheet && opts.title ? `<div class="ui-menu-title">${esc(opts.title)}</div>` : ''}${all.map((it, i) => `${i === firstDanger && i > 0 ? '<div class="ui-menu-sep" role="separator"></div>' : ''}<button type="button" role="menuitem" class="ui-mi${it.danger ? ' danger' : ''}" data-i="${i}"${it.disabled ? ' disabled' : ''}>${it.icon ? icon(it.icon) : ''}<span>${esc(it.label)}</span></button>`).join('')}${sheet ? '<button type="button" class="ui-mi cancel" data-cancel="1"><span>Cancel</span></button>' : ''}</div>`;
+  document.body.appendChild(el);
+  const panel = el.querySelector('.ui-menu-panel');
+  anchor.setAttribute('aria-haspopup', 'menu');
+  anchor.setAttribute('aria-expanded', 'true');
+  anchor.setAttribute('aria-controls', id);
+  if (!sheet) {
+    const r = anchor.getBoundingClientRect();
+    const w = Math.max(200, panel.offsetWidth);
+    const ph = panel.offsetHeight;
+    let left = r.left;
+    if (left + w > window.innerWidth - 8) left = Math.max(8, r.right - w);
+    panel.style.transformOrigin = left === r.left ? 'top left' : 'top right';
+    let top = r.bottom + 6;
+    if (top + ph > window.innerHeight - 8 && r.top - ph - 6 > 8) top = r.top - ph - 6;
+    panel.style.left = left + 'px';
+    panel.style.top = top + 'px';
+    panel.style.minWidth = w + 'px';
+  }
+  const live = () => [...panel.querySelectorAll('.ui-mi:not([disabled])')];
+  const key = (e) => {
+    const b = live();
+    const i = b.indexOf(document.activeElement);
+    if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); uiMenuClose(); }
+    else if (e.key === 'ArrowDown') { e.preventDefault(); if (b.length) b[(i + 1) % b.length].focus(); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); if (b.length) b[(i - 1 + b.length) % b.length].focus(); }
+    else if (e.key === 'Home') { e.preventDefault(); if (b.length) b[0].focus(); }
+    else if (e.key === 'End') { e.preventDefault(); if (b.length) b[b.length - 1].focus(); }
+    else if (e.key === 'Tab') uiMenuClose(false);
+  };
+  const out = (e) => { if (!panel.contains(e.target) && !anchor.contains(e.target)) uiMenuClose(false); };
+  panel.addEventListener('click', (e) => {
+    const b = e.target.closest('.ui-mi');
+    if (!b || b.disabled) return;
+    e.stopPropagation();
+    if (b.dataset.cancel) { uiMenuClose(); return; }
+    const it = all[Number(b.dataset.i)];
+    uiMenuClose();
+    if (it && typeof it.run === 'function') it.run();
+  });
+  UI_MENU = { el: el, anchor: anchor, key: key, out: out, close: () => uiMenuClose(false) };
+  document.addEventListener('keydown', key, true);
+  setTimeout(() => { if (UI_MENU && UI_MENU.el === el) document.addEventListener('pointerdown', out, true); }, 0);
+  window.addEventListener('resize', UI_MENU.close);
+  requestAnimationFrame(() => {
+    el.classList.add('show');
+    const b = live();
+    if (b[0]) b[0].focus({ preventScroll: true });
+  });
+}
+
+/* Behavior every screen gets for free: selects lose their gray placeholder look once picked; text areas grow 3 to 8 lines. */
+document.addEventListener('change', (e) => {
+  const s = e.target;
+  if (s && s.tagName === 'SELECT' && s.parentNode && s.parentNode.classList && s.parentNode.classList.contains('ui-sel')) s.parentNode.classList.toggle('noval', !s.value);
+});
+function uiGrow(t) {
+  const lh = parseFloat(getComputedStyle(t).lineHeight) || 22;
+  t.style.height = 'auto';
+  t.style.height = Math.min(t.scrollHeight + 2, lh * 8 + 26) + 'px';
+}
+document.addEventListener('input', (e) => { const t = e.target; if (t && t.classList && t.classList.contains('ui-ta')) uiGrow(t); });
+
+/* ---------- Design pieces preview (owners, from App settings) ---------- */
+let UIK = { chip: 'notdone', seg: 'auto', sw1: true, sw2: false, loading: false };
+function openUiKit() {
+  VIEW = 'uikit';
+  setChrome('uikit', 'Design pieces');
+  UIK.seg = THEME;
+  renderUiKit();
+  window.scrollTo(0, 0);
+}
+function renderUiKit() {
+  const sec = (title, sub, body) => `<section class="uik-sec"><h2>${esc(title)}</h2>${sub ? `<p class="uik-sub">${esc(sub)}</p>` : ''}${body}</section>`;
+  const trucks = ['Truck 1', 'Truck 2', 'Truck 3', 'Box truck', 'Geotab truck'];
+  let h = `<div class="ltitle"><h1>Design pieces</h1><div class="lsub">Preview of the shared pieces the screens will move to. Nothing here saves.</div></div>
+    <div class="uik">`;
+  h += sec('Theme', 'Check every piece in both modes.', uiSeg([{ value: 'auto', label: 'Auto' }, { value: 'light', label: 'Light' }, { value: 'dark', label: 'Dark' }], UIK.seg, 'uiktheme', 'Theme'));
+  h += sec('Buttons', 'One primary button per screen at most.', `<div class="uik-row">${uiBtn('Send report', { kind: 'primary', icon: 'check' })}${uiBtn('Add photos', { kind: 'secondary', icon: 'camera' })}${uiBtn('Skip for now', { kind: 'text' })}${uiBtn('Remove order', { kind: 'danger', icon: 'trash' })}</div>
+    <div class="uik-row">${uiBtn('Primary', { kind: 'primary', size: 'sm' })}${uiBtn('Secondary', { kind: 'secondary', size: 'sm' })}${uiBtn('', { kind: 'secondary', size: 'sm', icon: 'more', aria: 'More actions' })}${uiBtn('Disabled', { kind: 'primary', disabled: true })}${uiBtn('Disabled', { kind: 'secondary', disabled: true })}</div>
+    ${uiBtn('Full width primary', { kind: 'primary', full: true })}`);
+  h += sec('Dropdowns', 'Uses the phone’s own picker. Tap one to try it.', `<div class="uik-grid">
+    ${uiSelect({ id: 'uikS1', label: 'Truck', placeholder: 'Pick a truck', options: trucks, hint: 'Which truck is taking this job' })}
+    ${uiSelect({ id: 'uikS2', label: 'Truck', options: trucks, value: 'Truck 2' })}
+    ${uiSelect({ id: 'uikS3', label: 'Truck', placeholder: 'Pick a truck', options: trucks, error: 'Pick a truck before saving' })}
+    ${uiSelect({ id: 'uikS4', label: 'Lead', options: ['Kent'], value: 'Kent', disabled: true, hint: 'Locked after sign-off' })}
+    ${uiSelect({ id: 'uikS5', label: 'Crew member', placeholder: 'Loading names…', options: [], loading: true })}
+    ${uiSelect({ id: 'uikS6', label: 'Compact (filter bars, table rows)', size: 'sm', options: ['This week', 'This month', 'Last 3 months'], value: 'This week' })}</div>`);
+  h += sec('Action menu', 'A popover on wider screens, a sheet from the bottom on phones. Arrow keys and Escape work.', `<div class="uik-row">${uiBtn('More actions', { kind: 'secondary', icon: 'more', act: 'uikmenu' })}</div>`);
+  h += sec('Fields', 'Label always above, example in the box, help or error below.', `<div class="uik-grid">
+    ${uiField({ id: 'uikF1', label: 'Customer', placeholder: 'e.g. Marcie Lucas' })}
+    ${uiField({ id: 'uikF2', label: 'Phone', type: 'tel', value: '317-555-0101', autocomplete: 'off' })}
+    ${uiField({ id: 'uikF3', label: 'Contract #', inputmode: 'numeric', placeholder: '232109276', error: 'Contract numbers are 9 digits' })}
+    ${uiField({ id: 'uikF4', label: 'Time', value: '10 AM', disabled: true, hint: 'Use Move date to change the day' })}</div>
+    ${uiField({ id: 'uikF5', label: 'Notes for whoever handles this', multiline: true, placeholder: 'Who’s coming, vehicle, balance, where it’s staged…', hint: 'Grows as you type, up to 8 lines' })}
+    <div class="uik-row">${uiBtn('Check the fields', { kind: 'secondary', act: 'uikcheck', size: 'sm' })}</div>`);
+  h += sec('Tags and filters', '', `<div class="uik-row">${uiTag('pickup', 'Customer pick-up')}${uiTag('dropoff', 'Customer drop-off')}${uiTag('ok', 'Signed')}${uiTag('warn', 'Due soon')}${uiTag('bad', 'Late')}${uiTag('neutral', 'ACE truck')}</div>
+    ${uiChips([{ value: 'notdone', label: 'Not finished', count: 3 }, { value: 'open', label: 'Open', count: 12 }, { value: 'done', label: 'Done', count: 41 }, { value: 'truck', label: 'ACE truck', count: 2 }, { value: 'all', label: 'All', count: 58 }], UIK.chip, 'uikchip', 'Status')}`);
+  h += sec('Empty and problem screens', 'One pattern: icon, one sentence, at most one button.', `<div class="uik-grid wide">
+    <div class="card">${uiEmpty({ icon: 'inbox', text: 'No customer orders yet.', sub: 'Add Goodshuffle pull sheets to start.', action: { label: 'Add orders', kind: 'primary', icon: 'plus' } })}</div>
+    <div class="card">${uiEmpty({ icon: 'search', text: 'No orders match ‘Ben’ in Not finished.', action: { label: 'Clear filters', kind: 'text' } })}</div>
+    <div class="card">${uiEmpty({ icon: 'check', tone: 'good', text: 'Everything’s prepped for tomorrow.' })}</div>
+    <div class="card">${uiEmpty({ icon: 'nosignal', text: 'No signal.', sub: 'Your changes are saved on this phone and will send when you’re back online.', action: { label: 'Try again', icon: 'refresh' } })}</div>
+    <div class="card">${uiEmpty({ icon: 'alert', tone: 'bad', text: 'The orders couldn’t load.', sub: 'Timed out after 60 seconds.', action: { label: 'Try again', icon: 'refresh' } })}</div>
+    <div class="card">${uiEmpty({ icon: 'lock', text: 'Only managers can see refunds.' })}</div></div>`);
+  h += sec('Loading', 'Gray cards in the list’s shape instead of the word Loading.', uiSkel(2));
+  h += sec('Settings rows', 'The layout both settings screens will use.', uiGroup('This phone', [
+    uiRow({ icon: 'bell', title: 'Missing report reminders', desc: 'A push at 7 PM if your truck hasn’t sent its report', control: uiSwitch({ on: UIK.sw1, act: 'uiksw', attrs: { 'data-k': 'sw1' }, label: 'Missing report reminders' }) }),
+    uiRow({ icon: 'camera', title: 'Save photos to this phone', control: uiSwitch({ on: UIK.sw2, act: 'uiksw', attrs: { 'data-k': 'sw2' }, label: 'Save photos to this phone' }) }),
+    uiRow({ icon: 'sun', title: 'Appearance', stack: true, control: uiSeg([{ value: 'auto', label: 'Auto' }, { value: 'light', label: 'Light' }, { value: 'dark', label: 'Dark' }], UIK.seg, 'uiktheme', 'Appearance') }),
+    uiRow({ icon: 'truck', title: 'Default truck', control: uiSelect({ size: 'sm', aria: 'Default truck', options: trucks, value: 'Truck 1' }) }),
+  ]) + uiGroup('Connections', [
+    uiRow({ icon: 'gauge', title: 'Geotab login', act: 'uiknoop', value: 'Set' }),
+    uiRow({ icon: 'calendar', title: 'Goodshuffle calendar link', act: 'uiknoop', value: 'Not set' }),
+  ], 'Logins and links show only Set or Not set. They’re typed in their own sheet.') + uiGroup('', [
+    uiRow({ title: 'Sign out of this phone', act: 'uiknoop', danger: true }),
+  ]));
+  h += `</div><button class="linkbtn" data-act="jobs">← Back to settings</button>`;
+  app.innerHTML = h;
+}
+Object.assign(ACTIONS, {
+  uikit: () => { openUiKit(); },
+  uiktheme: (b) => { UIK.seg = b.dataset.v; THEME = b.dataset.v; try { localStorage.setItem('aceTheme', THEME); } catch (e) {} applyTheme(); renderUiKit(); },
+  uikchip: (b) => { UIK.chip = b.dataset.v; renderUiKit(); },
+  uiksw: (b) => { const k = b.dataset.k; UIK[k] = !UIK[k]; b.setAttribute('aria-checked', String(UIK[k])); },
+  uiknoop: () => { toast('Preview only. Nothing changed.'); },
+  uikcheck: () => {
+    const c = $('#uikF1');
+    uiSetError('uikF1', c && c.value.trim() ? '' : 'Type the customer’s name');
+    const s = $('#uikS1');
+    uiSetError('uikS1', s && s.value ? '' : 'Pick a truck before saving');
+    const bad = ['uikS1', 'uikF1'].map((x) => document.getElementById(x)).find((x) => x && x.getAttribute('aria-invalid') === 'true');
+    if (bad) bad.focus(); else toast('Looks good.');
+  },
+  uikmenu: (b) => {
+    uiMenu(b, [
+      { label: 'Move date', icon: 'calendar', run: () => toast('Move date') },
+      { label: 'Edit details', icon: 'pencil', run: () => toast('Edit details') },
+      { label: 'Share pull sheet', icon: 'extlink', run: () => toast('Share pull sheet') },
+      { label: 'Locked step', icon: 'lock', disabled: true },
+      { label: 'Remove this order', icon: 'trash', danger: true, run: () => toast('Remove this order') },
+    ], { title: 'Marcie Lucas · #232109276', label: 'Order actions' });
+  },
+});
 
 </script>
 <script>if ('serviceWorker' in navigator) window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });</script>
