@@ -11,7 +11,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="../favicon-32.png" sizes="32x32">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
-<script>window.ACE_API = "https://script.google.com/macros/s/AKfycbyntfH-As7scfhvSp8JK3xskHSYJKeLmz3hUjyozvto7i8meIHAe_G4b-aiDARuTnEC/exec"; window.ACE_WEB = {"build":"7468c8ae98","push":false,"channel":"next"};</script>
+<script>window.ACE_API = "https://script.google.com/macros/s/AKfycbyntfH-As7scfhvSp8JK3xskHSYJKeLmz3hUjyozvto7i8meIHAe_G4b-aiDARuTnEC/exec"; window.ACE_WEB = {"build":"4dd55aa6dc","push":false,"channel":"next"};</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -4312,7 +4312,7 @@ function renderJobs(d, quiet) {
       <div class="veh-band">
         <div class="vicon">${icon('truck')}</div>
         <div class="vtext">
-          <div class="vname"><h3>${esc(v.vehicle)}${truckFormerHtml(v.vehicle)}</h3>${v.team === 'Decor' ? '<span class="tag">DECOR</span>' : ''}${v.load ? loadBadge(v.load.size, true) : ''}${v.jobs.length && MGR_PIN && can('fixall') ? `<button class="vswap" data-act="vswap" data-veh="${esc(v.vehicle)}" data-date="${esc(d.dateKey)}" aria-label="Change truck for ${esc(v.vehicle)}">${icon('truck')}Change truck</button>` : ''}</div>
+          <div class="vname"><h3>${esc(v.vehicle)}${truckFormerHtml(v.vehicle)}</h3>${v.team === 'Decor' ? '<span class="tag">DECOR</span>' : ''}${v.load ? loadBadge(v.load.size, true) : ''}${(v.jobs.length || (v.stops || []).length) && MGR_PIN && can('fixall') ? `<button class="vswap" data-act="vswap" data-veh="${esc(v.vehicle)}" data-date="${esc(d.dateKey)}" aria-label="Change truck for ${esc(v.vehicle)}">${icon('truck')}Change truck</button>` : ''}</div>
           <div class="crew">${v.trailer ? `<span class="vtow">${icon('truck')}Towing ${esc(v.trailer)}${TF_OVR[v.trailer] ? ' · ' + esc(TF_OVR[v.trailer]) : ''}</span>` : ''}${crewStarts(v) || esc(v.crewText || 'No crew listed')} · ${v.jobs.length} ${v.jobs.length === 1 ? 'job' : 'jobs'}${(v.stops || []).length ? ` · ${v.stops.length} ${v.stops.length === 1 ? 'stop' : 'stops'}` : ''}</div>
         </div>
         ${d.canReport && v.jobs.length ? ring(vdone, v.jobs.length, c) : ''}
@@ -4507,7 +4507,7 @@ async function vSwapSheet(b) {
   wrap.className = 'sheetwrap';
   const draw = () => {
     wrap.innerHTML = `<div class="sheet" role="dialog" aria-modal="true" aria-label="Change truck"><div class="sheetpanel pitp">
-      <h3 style="margin:0 0 2px">Change ${esc(from)} to…</h3><p class="muted" style="margin:0 0 12px;font-size:14px">For when the crew drove a different truck. All of ${esc(from)}’s jobs move, and the reports, time sheet, checkout, load checks and pit stops come with them unchanged.</p>
+      <h3 style="margin:0 0 2px">Change ${esc(from)} to…</h3><p class="muted" style="margin:0 0 12px;font-size:14px">For when the crew drove a different truck. Everything on ${esc(from)}’s card moves: the crew, jobs and stops, plus the reports, time sheet, GPS, checkout, load checks and pit stops, unchanged.</p>
       <div class="vswaplist">${(r.trucks || []).map((t) => `<button type="button" class="vsw${pick === t.name ? ' on' : ''}" data-t="${esc(t.name)}"${t.busy ? ' disabled' : ''}><span class="obsw" style="background:${esc(truckColor(t.name))}"></span>${esc(t.name)}${t.busy ? '<small>Already out that day</small>' : ''}</button>`).join('')}</div>
       <button class="big pitgo vswapgo" type="button" style="margin-top:14px"${pick ? '' : ' disabled'}>${pick ? 'Change to ' + esc(pick) : 'Pick a truck'}</button></div>
       <button class="cancel" type="button" data-x="1">Cancel</button></div>`;
