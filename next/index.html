@@ -11,7 +11,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="../favicon-32.png" sizes="32x32">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
-<script>window.ACE_API = "https://script.google.com/macros/s/AKfycbyntfH-As7scfhvSp8JK3xskHSYJKeLmz3hUjyozvto7i8meIHAe_G4b-aiDARuTnEC/exec"; window.ACE_WEB = {"build":"aac11dae58","push":false,"channel":"next"};</script>
+<script>window.ACE_API = "https://script.google.com/macros/s/AKfycbyntfH-As7scfhvSp8JK3xskHSYJKeLmz3hUjyozvto7i8meIHAe_G4b-aiDARuTnEC/exec"; window.ACE_WEB = {"build":"7468c8ae98","push":false,"channel":"next"};</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -6833,7 +6833,7 @@ function psParse(pages) {
     if (end) stop = true;
     const inBody = (i) => i.y < limit && i.y > 20 && i.y < H - 20;
     // Category bars: bold name at the far left with the date at the far right on the same line.
-    const heads = its.filter((i) => inBody(i) && i.x < 40 && !/^\d+$/.test(i.str.trim()) && its.some((d) => d.x > W * 0.8 && Math.abs(d.y - i.y) < 2 && /^\d{1,2}\/\d{1,2}\/\d{4}$/.test(d.str.trim())));
+    const heads = its.filter((i) => inBody(i) && i.x < 40 && !/^\d+$/.test(i.str.trim()) && its.some((d) => d.x > W * 0.7 && Math.abs(d.y - i.y) < 2 && /^\d{1,2}\/\d{1,2}\/\d{4}(\s*-\s*\d{1,2}\/\d{1,2}\/\d{4})?$/.test(d.str.trim())));
     // Quantities: a number in the left column, with the check boxes for it at the far right.
     const qtys = its.filter((i) => inBody(i) && i.x < 70 && /^\d+$/.test(i.str.trim()) && i.h >= 8);
     const names = its.filter((i) => inBody(i) && i.x >= 90 && i.x < W * 0.88 && i.h >= 8.8 && i.h < 12 && i.str.trim() !== '·');
@@ -8342,7 +8342,7 @@ function corParsePdf(pages) {
       const end = its.find((i) => /^Receipt of Goods & Services Agreement$/i.test(i.str.trim()));
       const limit = end ? end.y : H - 12;
       if (end) stop = true;
-      const heads = its.filter((i) => i.y < limit && i.x < 40 && i.h < 10.5 && (its.some((d) => d.x > W * 0.8 && Math.abs(d.y - i.y) < 2 && /^\d{1,2}\/\d{1,2}\/\d{4}$/.test(d.str.trim())) || /^Logistics$/i.test(i.str.trim())));
+      const heads = its.filter((i) => i.y < limit && i.x < 40 && i.h < 10.5 && (its.some((d) => d.x > W * 0.7 && Math.abs(d.y - i.y) < 2 && /^\d{1,2}\/\d{1,2}\/\d{4}(\s*-\s*\d{1,2}\/\d{1,2}\/\d{4})?$/.test(d.str.trim())) || /^Logistics$/i.test(i.str.trim())));
       const qtys = its.filter((i) => i.y < limit && i.x > W * 0.88 && /^\d+$/.test(i.str.trim()) && i.h >= 8.5 && i.h < 10);
       const names = corLines(its.filter((i) => i.y < limit && i.x >= 90 && i.x < W * 0.85 && i.h >= 9.5 && i.h < 10.5));
       const bodies = corLines(its.filter((i) => i.y < limit && i.x >= 90 && i.x < W * 0.85 && i.h < 9.5));
