@@ -11,7 +11,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="../favicon-32.png" sizes="32x32">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
-<script>window.ACE_API = "https://script.google.com/macros/s/AKfycbyntfH-As7scfhvSp8JK3xskHSYJKeLmz3hUjyozvto7i8meIHAe_G4b-aiDARuTnEC/exec"; window.ACE_WEB = {"build":"4dd55aa6dc","push":false,"channel":"next"};</script>
+<script>window.ACE_API = "https://script.google.com/macros/s/AKfycbyntfH-As7scfhvSp8JK3xskHSYJKeLmz3hUjyozvto7i8meIHAe_G4b-aiDARuTnEC/exec"; window.ACE_WEB = {"build":"e9bb9cb3cd","push":false,"channel":"next"};</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -4097,6 +4097,9 @@ function showUpdateBar() {
   el.querySelector('button').onclick = () => el.remove();
   document.body.appendChild(el);
 }
+/* Load times for the Cache Stats tab (step 1 of the caching plan): kept here, sent with the next version check. */
+const PERF_Q = [];
+function perfNote(k, ms) { if (PERF_Q.length < 40) PERF_Q.push({ k: k, ms: Math.round(ms) }); }
 /** Asks the server only "has anything changed?" and reloads the current screen if it has. */
 let CHECKING = false;
 async function checkForUpdates() {
@@ -4104,7 +4107,7 @@ async function checkForUpdates() {
   if (CHECKING || !canAutoRefresh()) return;
   CHECKING = true;
   try {
-    const v = await callT('getVersion', 10000, PIN);
+    const v = await callT('getVersion', 10000, PIN, PERF_Q.splice(0, 20));
     if (v && SEEN_VER && v !== SEEN_VER && canAutoRefresh()) {
       const officeEdit = String(v).split('.')[0] !== String(SEEN_VER).split('.')[0];
       SEEN_VER = v;
@@ -4197,7 +4200,9 @@ async function loadJobs(quiet) {
   const q = quiet || !!now;
   try {
     if (isOffline()) throw new Error('offline');
+    const t0 = Date.now();
     const d = await callT('getJobs', 20000, PIN, OFFSET, typeof MGR_PIN === 'string' ? MGR_PIN : '');
+    perfNote(q ? 'bg' : 'wait', Date.now() - t0);
     d.savedAt = Date.now();
     if (OFFSET >= -1) save(cacheKey, d);
     if (d.version) SEEN_VER = d.version;
