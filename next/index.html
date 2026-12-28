@@ -11,7 +11,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="../favicon-32.png" sizes="32x32">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
-<script>window.ACE_API = "https://script.google.com/macros/s/AKfycbyntfH-As7scfhvSp8JK3xskHSYJKeLmz3hUjyozvto7i8meIHAe_G4b-aiDARuTnEC/exec"; window.ACE_WEB = {"build":"11dcbef176","push":false,"channel":"next"};</script>
+<script>window.ACE_API = "https://script.google.com/macros/s/AKfycbyntfH-As7scfhvSp8JK3xskHSYJKeLmz3hUjyozvto7i8meIHAe_G4b-aiDARuTnEC/exec"; window.ACE_WEB = {"build":"39002789f1","push":false,"channel":"next"};</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -124,15 +124,16 @@
   /* Android: a screen sliding in must never let the page pan sideways (clip keeps sticky bars working) */
   html, body { overflow-x: clip; }
   body.notabs main { padding-bottom: calc(40px + env(safe-area-inset-bottom)); }
-  .ltitle { padding: 10px 4px 12px; }
-  .ltitle h1 { margin: 0; font-family: var(--num); font-size: 34px; line-height: 41px; font-weight: 700; letter-spacing: -0.025em; }
-  .ltitle .lsub { font-size: 15px; color: var(--muted); margin-top: 2px; }
+  .ltitle { padding: var(--sp-4) 4px var(--sp-3); }
+  .ltitle h1 { margin: 0; font: var(--t-display); letter-spacing: -0.025em; }
+  .ltitle .lsub { font: var(--t-sub); color: var(--muted); margin-top: var(--sp-1); }
   .daybar { position: sticky; top: var(--hh, 52px); z-index: 15; margin: 0 -16px; padding: 8px 16px 10px; background: var(--bar);
     -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px); }
-  .card { background: var(--card); border-radius: 16px; padding: 16px; margin-bottom: 16px; box-shadow: var(--shadow); }
-  .group-h { font-size: 12px; font-weight: 600; color: var(--muted); padding: 6px 16px 6px; text-transform: uppercase; letter-spacing: 0.07em; }
-  h2 { font-size: 22px; line-height: 28px; margin: 0 0 4px; font-weight: 700; letter-spacing: -0.02em; }
-  h3 { font-size: 17px; margin: 0 0 6px; font-weight: 600; }
+  .card { background: var(--card); border-radius: var(--r-lg); padding: var(--sp-4); margin-bottom: var(--sp-3); box-shadow: var(--shadow); }
+  .group-h { font: var(--t-label); color: var(--muted); padding: var(--sp-2) var(--sp-4); text-transform: uppercase; letter-spacing: var(--t-label-track); }
+  .card + .group-h { padding-top: var(--sp-5); }
+  h2 { font: var(--t-title); margin: 0 0 4px; letter-spacing: -0.02em; }
+  h3 { font: var(--t-head); margin: 0 0 6px; }
   .muted { color: var(--muted); font-size: 15px; }
   .lbl { display: block; font-weight: 600; font-size: 15px; margin: 18px 0 8px; color: var(--ink); }
   .lbl:first-child { margin-top: 0; }
@@ -306,7 +307,7 @@
   .stamp.hand { color: var(--warn); }
   .calc { margin-top: 14px; padding: 12px 14px; border-radius: 12px; background: var(--card2); font-weight: 700; }
   .calc:empty { display: none; }
-  .sec h3 { display: flex; align-items: center; gap: 8px; font-size: 19px; }
+  .sec h3 { display: flex; align-items: center; gap: 8px; font-size: 18px; }
   .sec h3::before { content: ''; width: 10px; height: 10px; border-radius: 50%; background: var(--sec, var(--accent)); }
   .sec.delay { --sec: #E0A100; } .sec.runback { --sec: #E5484D; } .sec.damage { --sec: #8E4EC6; } .sec.endday { --sec: #30A46C; }
   .shot { border-radius: 14px; padding: 14px; margin-top: 12px; background: var(--card2); }
@@ -621,8 +622,8 @@
     .shopchip { flex: none; white-space: nowrap; scroll-snap-align: start; }
   }
   .shopchip:focus-visible, .tchip:focus-visible { outline: none; box-shadow: var(--focus-ring); }
-  .shopsec { margin-top: 14px; }
-  .shoph2 { display: flex; align-items: center; gap: 8px; margin: 0 4px 8px; font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+  .shopsec { margin-top: var(--sp-6); }
+  .shoph2 { display: flex; align-items: center; gap: 8px; margin: 0 4px var(--sp-2); font: var(--t-label); text-transform: uppercase; letter-spacing: var(--t-label-track); color: var(--muted); }
   .shoph2::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--muted); opacity: .6; }
   .shoph2 em { font-style: normal; font-weight: 700; color: var(--muted); }
   .shopsec.hot .shoph2 { color: var(--destructive); } .shopsec.hot .shoph2::before { background: var(--destructive); opacity: 1; }
@@ -630,7 +631,7 @@
   .cortype .ic { width: 12px; height: 12px; vertical-align: -2px; margin-right: 4px; }
   .cortype.tk { background: var(--fill); color: var(--ink); }
   .shopsec.truck .shoph2::before { background: var(--ink); opacity: .8; }
-  .shopsec.cpu .shoph2::before { background: #3478f6; opacity: 1; }
+  .shopsec.cpu .shoph2::before { background: var(--pickup); opacity: 1; }
   .shopcard.prep .shopbar { margin: 0; }
   .shoptiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 0 0 6px; }
   .shoptile { background: var(--card); border-radius: 14px; padding: 12px 10px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 2px; }
