@@ -11,7 +11,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="../favicon-32.png" sizes="32x32">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
-<script>window.ACE_API = "https://script.google.com/macros/s/AKfycbyntfH-As7scfhvSp8JK3xskHSYJKeLmz3hUjyozvto7i8meIHAe_G4b-aiDARuTnEC/exec"; window.ACE_WEB = {"build":"2c641532bd","push":false,"channel":"next"};</script>
+<script>window.ACE_API = "https://script.google.com/macros/s/AKfycbyntfH-As7scfhvSp8JK3xskHSYJKeLmz3hUjyozvto7i8meIHAe_G4b-aiDARuTnEC/exec"; window.ACE_WEB = {"build":"11dcbef176","push":false,"channel":"next"};</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -2390,6 +2390,23 @@
   .card .ui-selfield { margin-top: var(--sp-2); }
   .wtrow2 .ui-field { flex: 1 1 150px; margin: 0; }
   .row .ui-field.sm { min-width: 150px; }
+  /* ---- Design refresh step 3b: the app's existing buttons and fields follow the same tokens as the shared pieces ---- */
+  select, input[type=text], input[type=number], input[type=tel], input[type=password], input[type=email], input[type=search], input[type=date], textarea {
+    font-size: 16px; min-height: var(--ctl-h); border-radius: var(--r-md); }
+  input[type=date] { width: 100%; padding: 0 12px; border: 1px solid var(--line); background: var(--card2); color: var(--ink); -webkit-appearance: none; appearance: none; font-family: inherit; }
+  .timerow input[type=time] { border-radius: var(--r-md); }
+  select:focus, input:focus, textarea:focus, .timerow input[type=time]:focus { border-color: var(--ink); box-shadow: 0 0 0 3px color-mix(in srgb, var(--ink) 14%, transparent); }
+  input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; }
+  .sbtn { min-height: var(--ctl-h-sm); height: auto; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; line-height: 1.15; }
+  .sbtn[disabled] { opacity: .45; }
+  .big { border-radius: var(--r-md); font-size: 16px; letter-spacing: -0.01em; }
+  .big:focus-visible, .sbtn:focus-visible, .now:focus-visible, .chip:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+  .now { border-radius: var(--r-md); min-height: var(--ctl-h); height: auto; }
+  .wtrow2 input[type=date] { min-height: var(--ctl-h); min-width: 0; }
+  .wtrow2 .lbl, .wtrow2 .ui-field { min-width: 0; }
+  .ui-ctl > select, .ui-ctl > input, .ui-ctl > textarea { min-height: calc(var(--ctl-h) - 2px); border: 0; border-radius: inherit; }
+  .ui-field.sm .ui-ctl > select, .ui-field.sm .ui-ctl > input { min-height: calc(var(--ctl-h-sm) - 2px); }
+  .ui-ctl > select:focus, .ui-ctl > input:focus, .ui-ctl > textarea:focus { border: 0; box-shadow: none; }
   /* Design pieces preview screen */
   .uik { display: flex; flex-direction: column; }
   .uik-sec { margin: 0 0 var(--sp-8); }
