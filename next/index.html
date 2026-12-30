@@ -11,7 +11,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="../favicon-32.png" sizes="32x32">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
-<script>window.ACE_API = "https://script.google.com/macros/s/AKfycbyntfH-As7scfhvSp8JK3xskHSYJKeLmz3hUjyozvto7i8meIHAe_G4b-aiDARuTnEC/exec"; window.ACE_WEB = {"build":"39002789f1","push":false,"channel":"next"};</script>
+<script>window.ACE_API = "https://script.google.com/macros/s/AKfycbyntfH-As7scfhvSp8JK3xskHSYJKeLmz3hUjyozvto7i8meIHAe_G4b-aiDARuTnEC/exec"; window.ACE_WEB = {"build":"a2bc22651e","push":false,"channel":"next"};</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1208,19 +1208,19 @@
   /* Settings */
   .setwrap { display: grid; gap: 16px; }
   .setnav { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; }
-  .setnav button { flex: none; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-height: 52px; padding: 8px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); color: var(--ink); text-align: left; }
+  .setnav button { flex: none; scroll-snap-align: start; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-height: 52px; padding: 8px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); color: var(--ink); text-align: left; }
   .setnav button small { font-size: 12px; color: var(--muted); display: none; }
   .setnav button.on { background: var(--ink); color: var(--card); border-color: var(--ink); }
   .setnav button.on small { color: var(--faint); }
   .setcard { padding: 0; overflow: hidden; }
   .setch { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 10px; padding: 16px 16px 12px; }
-  .setch h3 { margin: 0; font-size: 17px; font-weight: 700; } .setch small { display: block; font-size: 13px; color: var(--muted); margin-top: 2px; }
+  .setch h3 { margin: 0; font: var(--t-head); font-weight: 700; } .setch small { display: block; font: var(--t-sub); color: var(--muted); margin-top: 2px; }
   .settotal { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; min-width: 160px; }
   .settotal b { font-family: var(--num); font-size: 22px; } .settotal .obbar { width: 160px; }
   .settotal.ok { color: var(--ok); } .settotal.bad { color: var(--bad); }
   .setw { display: grid; padding: 0 16px; }
   .setwr { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-top: 1px solid var(--line); }
-  .setl { flex: 1; min-width: 0; } .setl b { display: block; font-size: 15px; font-weight: 600; } .setl small { display: block; font-size: 13px; color: var(--muted); line-height: 1.4; margin-top: 2px; }
+  .setl { flex: 1; min-width: 0; } .setl b { display: block; font: var(--t-head); font-weight: 500; } .setl small { display: block; font: var(--t-sub); color: var(--muted); margin-top: 2px; }
   .stepper { display: flex; align-items: center; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; flex: none; }
   .stepper button { width: 44px; height: 44px; border: 0; background: var(--card2); color: var(--ink); font-size: 20px; font-weight: 600; }
   .stepper span { width: 44px; text-align: center; font-family: var(--num); font-size: 17px; font-weight: 700; }
@@ -1229,14 +1229,31 @@
   .settier { display: grid; gap: 8px; border: 1px solid var(--line); border-radius: 12px; padding: 10px; }
   .settier label { display: grid; gap: 4px; font-size: 12px; font-weight: 600; color: var(--muted); }
   .settier input { font-family: var(--num); font-size: 17px; font-weight: 700; min-height: 44px; }
-  .setrow { display: flex; align-items: center; gap: 14px; padding: 14px 16px; border-top: 1px solid var(--line); }
-  .setcard > .setrow:first-child { border-top: 0; }
+  .setrow { position: relative; display: flex; align-items: center; gap: var(--sp-3); min-height: var(--row-h); padding: var(--sp-3) var(--sp-4); }
+  .setrow::before { content: ''; position: absolute; top: 0; left: var(--sp-4); right: 0; border-top: 0.5px solid var(--line); }
+  .setcard > .setrow:first-child::before { display: none; }
   .setrow.col { flex-direction: column; align-items: stretch; gap: 8px; }
   .setf { display: flex; gap: 8px; align-items: flex-start; } .setf input, .setf textarea { flex: 1; min-width: 0; }
   .switch { flex: none; width: 52px; height: 32px; border-radius: 16px; border: 0; padding: 3px; background: var(--fill); display: flex; justify-content: flex-start; cursor: pointer; transition: background .2s var(--ease); }
   .switch > span { width: 26px; height: 26px; border-radius: 13px; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.25); }
   .switch[aria-checked="true"] { background: var(--ok); justify-content: flex-end; }
   @media (max-width: 520px) { .settiers { grid-template-columns: 1fr; } }
+  /* Grouped settings (uiGroupify): label and its line above the card, rows inside */
+  .setgroup { margin: 0 0 var(--sp-6); }
+  .setgroup > .card { margin-bottom: 0; }
+  .setgroup > .setcard > :first-child:not(.setrow) { margin-top: var(--sp-4); }
+  .setglbl { margin: 0 var(--sp-4) var(--sp-1); font: var(--t-label); letter-spacing: var(--t-label-track); text-transform: uppercase; color: var(--muted); }
+  .setglbl .tag { text-transform: none; letter-spacing: 0; }
+  .setgnote { margin: 0 var(--sp-4) var(--sp-2); font: var(--t-sub); color: var(--muted); }
+  .setgnote.okc { color: var(--ok); font-weight: 600; }
+  .setwrap > .setbody > .card:not(.setgroup .card), .mewrap > .card { margin-bottom: var(--sp-6); }
+  .stepper { border-radius: var(--r-md); } .settier { border-radius: var(--r-md); }
+  .switch:has(> span)::after { display: none; }
+  @media (max-width: 899px) {
+    .setnav { scroll-snap-type: x proximity; padding: 2px; }
+    .setnav button { min-height: var(--ctl-h-sm); padding: 0 14px; border-radius: var(--r-pill); justify-content: center; font-size: 14px; }
+    .setnav button b { font-weight: 600; }
+  }
   @media (min-width: 900px) {
     main:has(.setwrap) { max-width: 1100px; }
     .setwrap { grid-template-columns: 240px minmax(0, 1fr); align-items: start; }
@@ -2456,7 +2473,7 @@
 </nav>
 
 <script>
-const MGR_HASH = 'uQfxahvamFSq';
+const MGR_HASH = 'RgRN9-5wWk_C';
 const OPT = {
   work: ['Drop-off', 'Setup', 'Teardown', 'Pickup'],
   crewSize: ['1', '2', '3', '4', '5', '6+'],
@@ -4188,11 +4205,23 @@ function ptrEl() {
   }
   return el;
 }
+// Only a one-finger pull on the screen itself counts: a pinch (zooming a PDF or photo) never refreshes, and nothing
+// refreshes while a viewer, sheet or menu is open on top.
+function ptrBlocked() {
+  return !!(document.querySelector('.sheetwrap, .mview, .phview, .ui-menu') || (window.visualViewport && window.visualViewport.scale > 1.02));
+}
+function ptrCancel() {
+  PTR = null;
+  const el = document.getElementById('ptr');
+  if (el) { el.classList.remove('drag'); el.style.opacity = ''; el.style.transform = ''; }
+}
 window.addEventListener('touchstart', (e) => {
-  PTR = (LIVE_VIEWS.indexOf(VIEW) !== -1 && window.scrollY <= 0 && !PTR_BUSY && !document.querySelector('.sheetwrap')) ? { y: e.touches[0].clientY, d: 0 } : null;
+  if (e.touches.length > 1) { ptrCancel(); return; }
+  PTR = (LIVE_VIEWS.indexOf(VIEW) !== -1 && window.scrollY <= 0 && !PTR_BUSY && !ptrBlocked()) ? { y: e.touches[0].clientY, d: 0 } : null;
 }, { passive: true });
 window.addEventListener('touchmove', (e) => {
   if (!PTR) return;
+  if (e.touches.length > 1 || ptrBlocked()) { ptrCancel(); return; }
   PTR.d = Math.max(0, e.touches[0].clientY - PTR.y);
   const d = Math.min(PTR.d, 120);
   const el = ptrEl();
@@ -9418,6 +9447,7 @@ function renderMe() {
   if (ROLE === 'Owner' || NAV_OWNER) h += `<section class="card setcard"><div class="setrow"><div class="setl"><b>App settings</b><small>Owners: scoring, operations rules, start times, alerts, sign-in and PINs, connections, data.</small></div><button class="sbtn fill" data-act="settings">Open</button></div></section>`;
   h += `</div>`;
   app.innerHTML = h;
+  try { uiGroupify(app); } catch (e) { /* keeps the plain cards */ }
 }
 async function myCall(fn, args, btn, after) {
   if (btn) btn.disabled = true;
@@ -10579,6 +10609,30 @@ function uiRow(o) {
   return `<div class="ui-row${o.icon ? ' hasic' : ''}${o.stack ? ' stack' : ''}" ${uiAttrs(o.attrs)}>${ic}${txt}${o.control ? `<span class="ui-row-ctl">${o.control}</span>` : ''}</div>`;
 }
 
+/* Settings screens: a card whose header is just a title (and a line under it) gets that title as a group label
+   above the card, so every card holds only its rows. Headers with anything else in them (totals, buttons) stay. */
+function uiGroupify(root) {
+  (root || document).querySelectorAll('.setcard').forEach((card) => {
+    const head = card.firstElementChild;
+    if (!head || !head.classList.contains('setch') || card.parentNode.classList.contains('setgroup')) return;
+    const inner = head.firstElementChild;
+    if (head.children.length !== 1 || !inner || inner.tagName !== 'DIV') return;
+    const h3 = inner.querySelector('h3');
+    if (!h3 || inner.children.length > 2) return;
+    const sub = inner.querySelector('small');
+    if (card.children.length < 2) return; // nothing under the header: leave the card as it is
+    const wrap = document.createElement('section');
+    wrap.className = 'setgroup';
+    const lbl = document.createElement('h3');
+    lbl.className = 'setglbl';
+    lbl.innerHTML = h3.innerHTML;
+    wrap.appendChild(lbl);
+    if (sub && sub.textContent.trim()) { const n = document.createElement('p'); n.className = 'setgnote' + (sub.className ? ' ' + sub.className : ''); n.innerHTML = sub.innerHTML; wrap.appendChild(n); }
+    card.parentNode.insertBefore(wrap, card);
+    head.remove();
+    wrap.appendChild(card);
+  });
+}
 /* Action menu: a popover by its button on wider screens, a bottom sheet on phones.
    items = [{ label, icon, run: fn, danger, disabled }]. Destructive items go last, under a divider. */
 let UI_MENU = null;

@@ -286,6 +286,7 @@ function fromOurFrame(src) {
 function settle() {
   var vv = window.visualViewport;
   if (vv && vv.height < window.innerHeight * 0.8) return; // keyboard still open
+  if (vv && vv.scale > 1.02) return; // pinched in (reading a PDF or photo): leave the zoom and its position alone
   if (window.scrollX || window.scrollY || document.documentElement.scrollTop || document.body.scrollTop) {
     window.scrollTo(0, 0); document.documentElement.scrollTop = 0; document.body.scrollTop = 0;
   }
